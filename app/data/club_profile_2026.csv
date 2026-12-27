@@ -1,0 +1,145 @@
+"team","games","stat","avg_diff","rank_of_18","gap_in_sd_team_game"
+"Adelaide Crows",23,"clearances",-1.5,13,-0.16
+"Adelaide Crows",23,"contested_poss",3.1,6,0.2
+"Adelaide Crows",23,"inside50s",0,10,0
+"Adelaide Crows",23,"intercepts",1.5,8,0.2
+"Adelaide Crows",23,"pressure_acts",5.8,7,0.17
+"Adelaide Crows",23,"score_involvements",8.1,8,0.18
+"Adelaide Crows",23,"tackles",6.6,3,0.47
+"Adelaide Crows",23,"turnovers",-1.3,11,-0.16
+"Brisbane Lions",23,"clearances",6.1,1,0.66
+"Brisbane Lions",23,"contested_poss",4.6,4,0.3
+"Brisbane Lions",23,"inside50s",4.4,6,0.32
+"Brisbane Lions",23,"intercepts",-1.7,13,-0.21
+"Brisbane Lions",23,"pressure_acts",2.2,9,0.06
+"Brisbane Lions",23,"score_involvements",9.2,6,0.21
+"Brisbane Lions",23,"tackles",-5.4,15,-0.38
+"Brisbane Lions",23,"turnovers",1.7,6,0.22
+"Carlton",23,"clearances",0.8,7,0.09
+"Carlton",23,"contested_poss",6.7,2,0.43
+"Carlton",23,"inside50s",0.1,9,0.01
+"Carlton",23,"intercepts",1.6,7,0.2
+"Carlton",23,"pressure_acts",-18.1,16,-0.51
+"Carlton",23,"score_involvements",8.4,7,0.19
+"Carlton",23,"tackles",-1.6,10,-0.11
+"Carlton",23,"turnovers",-1.8,12,-0.23
+"Collingwood",23,"clearances",-2.9,15,-0.31
+"Collingwood",23,"contested_poss",-5.1,15,-0.33
+"Collingwood",23,"inside50s",-2.4,13,-0.17
+"Collingwood",23,"intercepts",2.6,4,0.33
+"Collingwood",23,"pressure_acts",15.3,4,0.44
+"Collingwood",23,"score_involvements",2,11,0.05
+"Collingwood",23,"tackles",13.2,1,0.94
+"Collingwood",23,"turnovers",-2.3,14,-0.3
+"Essendon",23,"clearances",-2.5,14,-0.27
+"Essendon",23,"contested_poss",-5.1,16,-0.34
+"Essendon",23,"inside50s",-9.9,18,-0.72
+"Essendon",23,"intercepts",-3.2,16,-0.42
+"Essendon",23,"pressure_acts",24.3,1,0.69
+"Essendon",23,"score_involvements",-41.7,17,-0.95
+"Essendon",23,"tackles",1.9,8,0.13
+"Essendon",23,"turnovers",3.2,3,0.41
+"Fremantle",23,"clearances",1.6,5,0.17
+"Fremantle",23,"contested_poss",3,7,0.2
+"Fremantle",23,"inside50s",5.7,4,0.42
+"Fremantle",23,"intercepts",2,6,0.26
+"Fremantle",23,"pressure_acts",-12.2,13,-0.35
+"Fremantle",23,"score_involvements",30.4,1,0.69
+"Fremantle",23,"tackles",3.4,6,0.24
+"Fremantle",23,"turnovers",-2,13,-0.26
+"GWS GIANTS",23,"clearances",-3.9,17,-0.42
+"GWS GIANTS",23,"contested_poss",0.2,10,0.01
+"GWS GIANTS",23,"inside50s",-1.9,12,-0.14
+"GWS GIANTS",23,"intercepts",0.9,9,0.11
+"GWS GIANTS",23,"pressure_acts",-19.4,17,-0.55
+"GWS GIANTS",23,"score_involvements",12.1,5,0.28
+"GWS GIANTS",23,"tackles",3.3,7,0.24
+"GWS GIANTS",23,"turnovers",-1,10,-0.12
+"Geelong Cats",23,"clearances",-1.2,11,-0.13
+"Geelong Cats",23,"contested_poss",1.7,9,0.11
+"Geelong Cats",23,"inside50s",9.3,1,0.68
+"Geelong Cats",23,"intercepts",3,2,0.39
+"Geelong Cats",23,"pressure_acts",-3,11,-0.08
+"Geelong Cats",23,"score_involvements",14.4,4,0.33
+"Geelong Cats",23,"tackles",-5,13,-0.36
+"Geelong Cats",23,"turnovers",-2.8,17,-0.37
+"Gold Coast SUNS",23,"clearances",-3.6,16,-0.39
+"Gold Coast SUNS",23,"contested_poss",-1.8,12,-0.12
+"Gold Coast SUNS",23,"inside50s",0.7,7,0.05
+"Gold Coast SUNS",23,"intercepts",0.8,10,0.11
+"Gold Coast SUNS",23,"pressure_acts",-7.8,12,-0.22
+"Gold Coast SUNS",23,"score_involvements",-3.3,13,-0.08
+"Gold Coast SUNS",23,"tackles",-11.3,18,-0.8
+"Gold Coast SUNS",23,"turnovers",-0.7,9,-0.09
+"Hawthorn",23,"clearances",3.3,3,0.35
+"Hawthorn",23,"contested_poss",4.1,5,0.27
+"Hawthorn",23,"inside50s",6.1,3,0.44
+"Hawthorn",23,"intercepts",2.1,5,0.28
+"Hawthorn",23,"pressure_acts",-20.9,18,-0.59
+"Hawthorn",23,"score_involvements",20.7,3,0.47
+"Hawthorn",23,"tackles",-2.6,11,-0.18
+"Hawthorn",23,"turnovers",-2.3,15,-0.31
+"Melbourne",23,"clearances",0.4,9,0.05
+"Melbourne",23,"contested_poss",5.2,3,0.34
+"Melbourne",23,"inside50s",4.6,5,0.33
+"Melbourne",23,"intercepts",2.6,3,0.34
+"Melbourne",23,"pressure_acts",7.7,6,0.22
+"Melbourne",23,"score_involvements",0.7,12,0.02
+"Melbourne",23,"tackles",6.9,2,0.49
+"Melbourne",23,"turnovers",-2.8,16,-0.36
+"North Melbourne",23,"clearances",0.6,8,0.07
+"North Melbourne",23,"contested_poss",-1,11,-0.07
+"North Melbourne",23,"inside50s",-6,16,-0.43
+"North Melbourne",23,"intercepts",-1.7,14,-0.23
+"North Melbourne",23,"pressure_acts",-12.9,14,-0.37
+"North Melbourne",23,"score_involvements",2.1,10,0.05
+"North Melbourne",23,"tackles",0.3,9,0.02
+"North Melbourne",23,"turnovers",1.7,5,0.23
+"Port Adelaide",23,"clearances",3.3,2,0.36
+"Port Adelaide",23,"contested_poss",-4.2,14,-0.28
+"Port Adelaide",23,"inside50s",-1.3,11,-0.1
+"Port Adelaide",23,"intercepts",-2.7,15,-0.34
+"Port Adelaide",23,"pressure_acts",21.1,3,0.6
+"Port Adelaide",23,"score_involvements",-6,14,-0.14
+"Port Adelaide",23,"tackles",-6.2,16,-0.44
+"Port Adelaide",23,"turnovers",2.8,4,0.36
+"Richmond",23,"clearances",-1.3,12,-0.14
+"Richmond",23,"contested_poss",-9.7,18,-0.64
+"Richmond",23,"inside50s",-9.7,17,-0.71
+"Richmond",23,"intercepts",-5.7,18,-0.74
+"Richmond",23,"pressure_acts",23.5,2,0.67
+"Richmond",23,"score_involvements",-45.9,18,-1.05
+"Richmond",23,"tackles",-6.2,17,-0.44
+"Richmond",23,"turnovers",5.8,1,0.76
+"St Kilda",23,"clearances",3,4,0.33
+"St Kilda",23,"contested_poss",7.3,1,0.48
+"St Kilda",23,"inside50s",0.3,8,0.02
+"St Kilda",23,"intercepts",-0.7,12,-0.1
+"St Kilda",23,"pressure_acts",4.1,8,0.12
+"St Kilda",23,"score_involvements",3.5,9,0.08
+"St Kilda",23,"tackles",6.1,4.5,0.44
+"St Kilda",23,"turnovers",0.7,7,0.1
+"Sydney Swans",23,"clearances",0.4,10,0.04
+"Sydney Swans",23,"contested_poss",3,8,0.19
+"Sydney Swans",23,"inside50s",6.9,2,0.5
+"Sydney Swans",23,"intercepts",3.1,1,0.41
+"Sydney Swans",23,"pressure_acts",-17.7,15,-0.5
+"Sydney Swans",23,"score_involvements",22.8,2,0.52
+"Sydney Swans",23,"tackles",6.1,4.5,0.44
+"Sydney Swans",23,"turnovers",-3.2,18,-0.42
+"West Coast Eagles",23,"clearances",-4.1,18,-0.44
+"West Coast Eagles",23,"contested_poss",-7.7,17,-0.51
+"West Coast Eagles",23,"inside50s",-4.3,15,-0.31
+"West Coast Eagles",23,"intercepts",-0.5,11,-0.06
+"West Coast Eagles",23,"pressure_acts",9.2,5,0.26
+"West Coast Eagles",23,"score_involvements",-31.3,16,-0.71
+"West Coast Eagles",23,"tackles",-5.1,14,-0.37
+"West Coast Eagles",23,"turnovers",0.1,8,0.02
+"Western Bulldogs",23,"clearances",1.4,6,0.15
+"Western Bulldogs",23,"contested_poss",-4.2,13,-0.27
+"Western Bulldogs",23,"inside50s",-2.6,14,-0.19
+"Western Bulldogs",23,"intercepts",-4.1,17,-0.53
+"Western Bulldogs",23,"pressure_acts",-1.4,10,-0.04
+"Western Bulldogs",23,"score_involvements",-6.2,15,-0.14
+"Western Bulldogs",23,"tackles",-4.3,12,-0.31
+"Western Bulldogs",23,"turnovers",4,2,0.53

@@ -49,3 +49,28 @@ The same metrics as above, worked out for every club, so the dashboard can put R
 | Match by match vs a club | Each game's team number minus its opponent's number that day (margin, contested possessions, inside 50s, clearances, turnovers, pressure acts, tackles), by round | Page 02, lower chart |
 
 Note: in the match-by-match chart the two clubs played different opponents each round, so a single round is not a head-to-head. Read the season averages and the overall pattern.
+
+## All-club metrics (R/08_all_club_data.R, Release A)
+Source: AFL official match data via fitzRoy (`fetch_player_stats`, `fetch_results`, source "AFL"), 2026 home-and-away only (finals left out). One row per club per game (414 rows, 207 games); each game appears twice, once from each side.
+
+| Metric | Formula | Unit | Comparison group | Plain meaning |
+|---|---|---|---|---|
+| Stat differential | club's team total in the game − opponent's team total (team totals = sum of player rows) | count per game | the opponent that day | Did the club win that part of the game? |
+| Quarter margin | club's points in that quarter − opponent's points in that quarter | points | the opponent that day | Who won the quarter. The four add up to the final margin (checked for every row). |
+| Season average differential (`avg_diff`) | mean of the club's 23 game differentials | count per game | all 18 clubs | The club's typical edge or gap. |
+| Rank of 18 (`rank_of_18`) | `rank(-average)` on unrounded averages; 1 = highest number; tied clubs share the average rank | rank | all 18 clubs | For turnovers and pressure acts, 1 = the most, which is not "best". |
+| Gap in SD, team-game (`gap_in_sd_team_game`) | season average ÷ SD of all 414 team-game differentials | standard deviations | every team-game | The existing spread measure, now named. It is not the SD between club averages; that would be a different, larger-looking number. |
+| Ladder position | sorted by wins, then percentage (points for ÷ points against × 100) | position | all 18 clubs | Used for "top four" and the default comparison club. |
+| Top four benchmark | per full game pooled across the top four clubs' player-games: Σ(per full game × player-games) ÷ Σ player-games | count per full game | top four clubs | Same method as the original top-four column (reproduced exactly). |
+| Head-to-head | the club's rows where the opponent is the comparison club | points | actual meetings | Real games between the two clubs, kept apart from the round-by-round lines. |
+
+Business meaning: the same questions (where are games lost, when, and what does a game demand) can now be asked of any club, which is how an opposition or list analyst would use it. Descriptive only: no significance tests or forecasts in Release A, because each game appears twice (once per side) and those rows are not independent.
+
+## Release B: every club (Players, Five seasons, printable review)
+
+| Metric | Source | Formula | Unit / scale | Comparison group | Business meaning |
+|---|---|---|---|---|---|
+| Ladder place (by season) | Official AFL results via `fitzRoy::fetch_results(source = "AFL")`, `R/09_all_club_five_seasons.R` | Sort clubs by premiership points (4 a win, 2 a draw), then percentage | 1st–18th | All 18 clubs, same season, home-and-away only | Where the club finished; finals are top 8 (top 10 from 2026) |
+| Percentage (by season) | Same | Points for ÷ points against × 100 | % (100 = scored as much as conceded) | Same club | Over 100 = outscored opponents across the season |
+| Average points for / against | Same | Total points ÷ games | Points a game | Same club | Attack and defence trend over five seasons |
+| Under-23 percentile (any club) | Official AFL player stats via fitzRoy, `python/05_young_player_tracker.py` | Rank of per-full-game value among all 194 league under-23s with 5+ games × 100 | 0–100 (50 = league middle) | Whole league, not just the club, so a number means the same for every club | How a young player compares with his age group across the AFL |

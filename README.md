@@ -1,8 +1,10 @@
-# Richmond 2026: where the games were lost, and who is developing
+# AFL Club Insights: where every club's games were won and lost, and who is developing
 
-**What:** a public-data review of Richmond's 2026 season. It answers two questions: which parts of the game Richmond lost most heavily, and which under-23 players held or grew their output.
-**Why:** Richmond is rebuilding around young draftees, so tracking development each week matters as much as results.
-**Who it is for:** the football analysis and development staff, as a starting point for review with vision.
+**Live dashboard:** https://gauravwarke.github.io/afl-club-insights/
+
+**What:** a public-data review of the 2026 AFL season for all 18 clubs. Pick a club and every page follows it: which parts of the game it won or lost, when in games it slipped, how its under-23 players compare with the league, and its last five seasons. The colours change to the club's jersey colours.
+**Why:** it started as a Richmond review (Richmond is still the default club); the same questions apply to every club.
+**Who it is for:** football analysis and development staff, as a starting point for review with vision.
 **When to use it:** end-of-season review, and as a template that could run weekly in season.
 **Stack:** R (data export, team analysis, Shiny dashboard), Python (cleaning, player tracker, PDF).
 
@@ -15,8 +17,11 @@
 6. `python/06_build_brief.py` - builds `outputs/Richmond_2026_Tracker_Brief.pdf`.
 7. `R/06_match_demands.R` - match demands by position group (Richmond, top four, league): the match side of a training-versus-match comparison.
 8. `R/07_team_comparisons.R` - the same numbers for every club, so the dashboard can compare Richmond with any club picked from a dropdown.
-9. `R/05_prepare_app_data.R` - copies the result tables into `app/data`, so the dashboard folder is self-contained.
-10. `app/app.R` - the Shiny dashboard. Run `shiny::runApp("app")` from the project folder. The `app` folder runs on its own, so it can be deployed to shinyapps.io as it is.
+9. `R/08_all_club_data.R` - all 18 clubs' games and season averages (scores, quarter margins, stat differentials, ranks), so the whole dashboard can switch club.
+10. `R/05_prepare_app_data.R` - copies the result tables into `app/data`, so the dashboard folder is self-contained.
+11. `app/app.R` - the Shiny dashboard. Pick any club at the top right: colours, text and the team pages follow it (Richmond is the starting club; Players and Five seasons are Richmond only). Run `shiny::runApp("app")` from the project folder. The `app` folder runs on its own, so it can be deployed to shinyapps.io as it is.
+
+Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'` checks all 18 clubs, all 306 club pairs, Richmond's numbers against the baseline, and colour contrast. Baseline record: `docs/baseline_release_A.md`.
 
 The raw `data` folder is not in this repo: run step 1 to download it again from the AFL website.
 
@@ -37,3 +42,10 @@ Raw rows: `outputs/young_tracker_by_game_2026.csv` (filter player_name = Sam Cum
 ## Copyright
 
 © 2026 Gaurav Warke. All rights reserved. This project is shared for viewing only. Copying, reusing, reverse engineering or using it to train AI is not permitted without written permission. See [LICENSE](LICENSE). To ask for permission, contact me on [LinkedIn](https://www.linkedin.com/in/gaurav-warke-b5493b394).
+
+
+### Release B (all clubs)
+- `R/09_all_club_five_seasons.R`: five seasons, 2022–2026, for all 18 clubs, with ladder place.
+- `python/05_young_player_tracker.py` now saves under-23s for every club (percentiles stay league-wide).
+- The app's Players and Five seasons pages follow the club picker. A **Print club review** button makes a one-page A4 summary (Save as PDF).
+- Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'`.
