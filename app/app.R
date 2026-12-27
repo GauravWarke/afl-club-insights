@@ -49,22 +49,24 @@ BLK <- "#0E0E0E"; INK <- "#1A1A1A"; MUTE <- "#B0B0B0"; PAPER <- "#F4F2EC"; WHITE
 
 theme_app <- bs_theme(
   version = 5, bg = BLK, fg = "#EDEDED", primary = "#EDEDED", secondary = MUTE,   # neutral; the club colour is added by the server
-  base_font = font_google("Inter", local = FALSE), heading_font = font_google("Oswald", local = FALSE),
-  code_font = font_google("JetBrains Mono", local = FALSE), "border-radius" = "14px"
+  base_font = font_google("Barlow", local = FALSE), heading_font = font_google("Barlow Condensed", wght = c(500, 700), local = FALSE),
+  "border-radius" = "6px"
 )
 
-gg_theme <- theme_minimal(base_size = 14) +
-  theme(plot.background = element_rect(fill = INK, colour = NA),
-        panel.background = element_rect(fill = INK, colour = NA),
+# Chart theme in the club's colours: card colour behind, grid lines one step lighter
+gg_club <- function(surface = INK, line = "#2C2C2C") theme_minimal(base_size = 14, base_family = "sans") +
+  theme(plot.background = element_rect(fill = surface, colour = NA),
+        panel.background = element_rect(fill = surface, colour = NA),
         panel.grid.minor = element_blank(),
-        panel.grid.major = element_line(colour = "#2C2C2C"),
+        panel.grid.major = element_line(colour = line),
         text = element_text(colour = "#F2F2F2"), axis.text = element_text(colour = "#E0E0E0", size = 12),
         axis.title = element_text(colour = "#F2F2F2", size = 12),
         legend.position = "top", legend.title = element_blank(), legend.text = element_text(size = 14))
+gg_theme <- gg_club()
 
 # ---- 3. Small building blocks -----------------------------------------------
 page_header <- function(num, title, point) {
-  div(class = "rt-header", div(class = "rt-sash"), div(class = "rt-num", num),
+  div(class = "rt-header", div(class = "rt-sash"),
       h1(class = "rt-title", title), p(class = "rt-point", point))
 }
 finding_row <- function(label, sentence, value, rank_text, bad = TRUE) {
@@ -97,38 +99,43 @@ metric_labels <- c(contested_poss = "Contested possessions", pressure_acts = "Pr
 
 # Base styling. Club colours come in as CSS variables (--acc, --on-acc), set by the server.
 app_style <- tags$style(HTML(sprintf("
-  :root { --acc:#FFD200; --on-acc:#0E0E0E; }
+  :root { --acc:#FFD200; --on-acc:#0E0E0E; --bg:#161304; --surf:#262315; --line:#3a3729; }
+  .bslib-sidebar-layout > .sidebar, .bslib-sidebar-layout { background:var(--surf) !important; border-color:var(--line) !important; }
+  .rt-scoreboard { display:grid; grid-template-columns:repeat(4, 1fr); border-top:3px solid var(--acc); border-bottom:1px solid var(--line); margin:0 0 1.5rem; }
+  .rt-scoreboard .rt-kpi { background:transparent; border:0; border-left:1px solid var(--line); border-radius:0; padding:1rem 1.2rem; }
+  .rt-scoreboard .rt-kpi:first-child { border-left:0; padding-left:0; }
+  @media (max-width: 768px) { .rt-scoreboard { grid-template-columns:1fr 1fr; } .rt-scoreboard .rt-kpi:nth-child(3) { border-left:0; padding-left:0; } }
   body { background:%1$s; font-size:18px; line-height:1.55; }
   .tab-content > .tab-pane { padding:0 3rem 3rem 3rem; }
   .irs--shiny .irs-bar, .irs--shiny .irs-single, .irs--shiny .irs-from, .irs--shiny .irs-to { background:var(--acc); border-color:var(--acc); color:var(--on-acc); }
   .irs--shiny .irs-handle { border-color:var(--acc); }
   .irs--shiny .irs-grid-text, .irs--shiny .irs-min, .irs--shiny .irs-max { color:#E0E0E0; font-size:.85rem; }
-  .card { background:%3$s; border:1px solid #2E2E2E; }
+  .card { background:%3$s; border:1px solid var(--line); }
   .card-header { border-bottom:2px solid var(--acc); }
   .navbar { background:%1$s !important; border-bottom:3px solid var(--acc); }
-  .navbar .nav-link { font-family:'Oswald'; letter-spacing:.04em; text-transform:uppercase; font-size:.95rem; color:#D6D6D6 !important; padding:.5rem .55rem !important; white-space:nowrap; }
+  .navbar .nav-link { font-family:'Barlow Condensed'; letter-spacing:.04em; text-transform:uppercase; font-size:.95rem; color:#D6D6D6 !important; padding:.5rem .55rem !important; white-space:nowrap; }
   @media (min-width: 992px) { .navbar > .container-fluid, .navbar .navbar-collapse, .navbar .navbar-nav { flex-wrap:nowrap !important; } .navbar-brand { margin-right:1.2rem; white-space:nowrap; } }
   .navbar .nav-link.active { color:var(--acc) !important; border-bottom:2px solid var(--acc); }
   *:focus-visible, .irs-handle:focus, .navbar .nav-link:focus-visible, a:focus-visible, .selectize-input.focus, .form-control:focus { outline:2px solid var(--acc) !important; outline-offset:2px; box-shadow:none; }
   .rt-brand-club { color:var(--acc); }
   .rt-club-pick { min-width:230px; margin:0 0 0 1rem; }
   .rt-club-pick .form-group { margin-bottom:0; }
-  .rt-club-pick .selectize-input { background:%3$s; border:2px solid var(--acc); color:#fff; font-family:'Oswald'; letter-spacing:.05em; text-transform:uppercase; }
+  .rt-club-pick .selectize-input { background:%3$s; border:2px solid var(--acc); color:#fff; font-family:'Barlow Condensed'; letter-spacing:.05em; text-transform:uppercase; }
   .selectize-dropdown .active { background:var(--acc) !important; color:var(--on-acc) !important; }
   .rt-header { position:relative; overflow:hidden; padding:2.2rem 0 1.6rem 0; margin-bottom:1rem; }
   .rt-sash { position:absolute; right:-4%%; top:-60%%; width:16%%; height:240%%; background:var(--acc); transform:rotate(28deg); opacity:.92; }
-  .rt-num { font-family:'JetBrains Mono'; color:var(--acc); font-size:.8rem; letter-spacing:.2em; position:relative; }
-  .rt-title { font-family:'Oswald'; font-weight:700; text-transform:uppercase; font-size:clamp(2.4rem,6vw,4.6rem); line-height:.95; margin:.3rem 0; position:relative; max-width:70%%; }
+  .rt-num { font-family:'Barlow Condensed'; color:var(--acc); font-size:.8rem; letter-spacing:.2em; position:relative; }
+  .rt-title { font-family:'Barlow Condensed'; font-weight:700; text-transform:uppercase; font-size:clamp(2.4rem,6vw,4.6rem); line-height:.95; margin:.3rem 0; position:relative; max-width:70%%; }
   .rt-point { color:#E6E6E6; font-size:1.25rem; max-width:62%%; position:relative; }
-  .rt-row { display:grid; grid-template-columns:200px 1fr 130px; gap:1.4rem; align-items:center; padding:1.3rem 1.4rem; border-bottom:1px solid #333; }
-  .rt-row-label { font-family:'Oswald'; text-transform:uppercase; letter-spacing:.05em; font-size:1.2rem; color:#fff; }
-  .rt-row-rank { font-family:'JetBrains Mono'; font-size:.9rem; color:%2$s; margin-top:.25rem; }
+  .rt-row { display:grid; grid-template-columns:200px 1fr 130px; gap:1.4rem; align-items:center; padding:1.3rem 1.4rem; border-bottom:1px solid var(--line); }
+  .rt-row-label { font-family:'Barlow Condensed'; text-transform:uppercase; letter-spacing:.05em; font-size:1.2rem; color:#fff; }
+  .rt-row-rank { font-family:'Barlow Condensed'; font-size:.9rem; color:%2$s; margin-top:.25rem; }
   .rt-row-text { color:#F0F0F0; font-size:1.15rem; } .rt-row-text b { color:#fff; }
-  .rt-row-value { font-family:'Oswald'; font-size:2.4rem; text-align:right; }
+  .rt-row-value { font-family:'Barlow Condensed'; font-size:2.4rem; text-align:right; }
   .rt-row-value.bad { color:var(--acc); } .rt-row-value.ok { color:#D0D0D0; }
   .rt-panel { background:%3$s; border-radius:18px; padding:.4rem .2rem; }
   .rt-kpi { background:%3$s; border-radius:16px; padding:1rem 1.2rem; border-left:4px solid var(--acc); }
-  .rt-kpi-v { font-family:'Oswald'; font-size:2.8rem; color:#fff; line-height:1; }
+  .rt-kpi-v { font-family:'Barlow Condensed'; font-size:2.8rem; color:#fff; line-height:1; }
   .rt-kpi-l { color:#E0E0E0; font-size:1rem; margin-top:.35rem; }
   .rt-note { color:#D6D6D6; font-size:1rem; }
   .rt-notice { background:%3$s; border:1px solid var(--acc); border-left:6px solid var(--acc); border-radius:12px; padding:.9rem 1.2rem; margin:0 0 1.2rem 0; color:#F2F2F2; font-size:1.05rem; }
@@ -136,38 +143,39 @@ app_style <- tags$style(HTML(sprintf("
   table { font-size:1.1rem; color:#F0F0F0 !important; }
   .rt-card p, .rt-card li { font-size:1.1rem; }
   .rt-table { width:100%%; border-collapse:collapse; font-variant-numeric:tabular-nums; caption-side:bottom; }
-  .rt-table th { font-family:'JetBrains Mono'; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--acc); padding:.6rem .7rem; border-bottom:2px solid var(--acc); text-align:left; }
-  .rt-table td { padding:.85rem .7rem; border-bottom:1px solid #2E2E2E; color:#F2F2F2; font-size:1.1rem; vertical-align:middle; }
-  .rt-table tbody tr:hover { background:#232323; }
-  .rt-t-season { font-family:'Oswald'; font-size:1.35rem !important; color:#fff; }
+  .rt-table th { font-family:'Barlow Condensed'; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--acc); padding:.6rem .7rem; border-bottom:2px solid var(--acc); text-align:left; }
+  .rt-table td { padding:.85rem .7rem; border-bottom:1px solid var(--line); color:#F2F2F2; font-size:1.1rem; vertical-align:middle; }
+  .rt-table tbody tr:hover { background:var(--line); }
+  .rt-t-season { font-family:'Barlow Condensed'; font-size:1.35rem !important; color:#fff; }
   .rt-t-coach { color:#E0E0E0 !important; font-size:1rem !important; }
   .rt-t-num { text-align:right; white-space:nowrap; }
   .rt-t-pct { display:flex; align-items:center; gap:.7rem; }
-  .rt-t-bar-wrap { flex:1; height:8px; background:#2A2A2A; border-radius:99px; overflow:hidden; min-width:60px; }
+  .rt-t-bar-wrap { flex:1; height:8px; background:var(--line); border-radius:99px; overflow:hidden; min-width:60px; }
   .rt-t-bar { height:100%%; border-radius:99px; }
   .rt-table caption { color:#D6D6D6; font-size:.85rem; padding-top:.7rem; }
-  .rt-card { background:%4$s; color:%1$s; border-radius:18px; padding:1.3rem; height:100%%; border-top:6px solid var(--acc); }
-  .rt-card h4 { font-family:'Oswald'; text-transform:uppercase; }
-  .rt-card .tag { display:inline-block; background:%1$s; color:var(--acc); font-size:.7rem; padding:.15rem .55rem; border-radius:99px; font-family:'JetBrains Mono'; }
-  .rt-print-btn { font-family:Oswald; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--acc); color:#fff; background:transparent; padding:.35rem .9rem; margin-right:auto; }
+  .rt-card { background:var(--surf); color:#F4F4F4; border:1px solid var(--line); border-radius:6px; padding:1.3rem; height:100%%; border-top:4px solid var(--acc); }
+  .rt-card h4 { font-family:'Barlow Condensed'; text-transform:uppercase; }
+  .rt-card .tag { display:inline-block; color:var(--acc); font-size:.9rem; font-family:'Barlow Condensed'; font-weight:600; }
+  .rt-print-btn { font-family:'Barlow Condensed'; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--acc); color:#fff; background:transparent; padding:.35rem .9rem; margin-right:auto; }
   .rt-print { display:none; }
   @media print {
     body { background:#fff !important; color:#111 !important; }
     .navbar, .rt-club-bar, .tab-content, .rt-notice { display:none !important; }
     .rt-print { display:block !important; color:#111; font-family:Inter, sans-serif; padding:0; }
-    .rt-print h1 { font-family:Oswald; font-size:26pt; margin:0 0 4pt; color:#111; }
-    .rt-print h2 { font-family:Oswald; font-size:13pt; margin:14pt 0 4pt; border-bottom:2pt solid var(--acc); color:#111; }
+    .rt-print h1 { font-family:'Barlow Condensed'; font-size:26pt; margin:0 0 4pt; color:#111; }
+    .rt-print h2 { font-family:'Barlow Condensed'; font-size:13pt; margin:14pt 0 4pt; border-bottom:2pt solid var(--acc); color:#111; }
     .rt-print table { width:100%%; border-collapse:collapse; font-size:10pt; }
     .rt-print td, .rt-print th { border-bottom:1px solid #ccc; padding:3pt 4pt; text-align:left; color:#111; }
     .rt-print .src { font-size:8pt; color:#555; margin-top:12pt; }
     @page { size:A4; margin:14mm; }
   }
   .rt-club-bar { display:flex; align-items:center; justify-content:flex-end; gap:.6rem; padding:.5rem 1.5rem 0; }
-  .rt-club-bar label { font-family:Oswald; letter-spacing:.08em; text-transform:uppercase; color:#d7d7d7; margin:0; }
+  .rt-club-bar label { font-family:'Barlow Condensed'; letter-spacing:.08em; text-transform:uppercase; color:#d7d7d7; margin:0; }
   .rt-club-bar .rt-club-pick { width:240px; }
   .rt-club-bar .form-group { margin:0; }
   @media (max-width: 768px) {
-  .rt-club-bar { justify-content:stretch; padding:.5rem 1rem 0; }
+  .rt-club-bar { justify-content:stretch; flex-wrap:wrap; padding:.5rem 1rem 0; }
+  .rt-print-btn { order:3; width:100%%; margin:.4rem 0 0; }
   .rt-club-bar .rt-club-pick { flex:1; width:auto; }
     .rt-sash { display:none; }
     .rt-title, .rt-point { max-width:100%%; }
@@ -176,7 +184,7 @@ app_style <- tags$style(HTML(sprintf("
     .rt-row-value { text-align:left; }
     .rt-club-pick { margin:.6rem 0; min-width:0; width:100%%; }
   }
-", BLK, MUTE, INK, PAPER)))
+", "var(--bg)", MUTE, "var(--surf)", PAPER)))
 
 # ---- 4. Pages (text that depends on the club is drawn by the server) ---------
 page_overview <- nav_panel("01 Overview", value = "overview",
@@ -229,7 +237,7 @@ page_players <- nav_panel("04 Players", value = "players",
   page_header("04 / PLAYERS", "Who is winning the ball",
               "The club's under-23s, per full game (adjusted for time on ground), as a percentile of every under-23 in the league with 5+ games."),
   layout_sidebar(
-    sidebar = sidebar(bg = INK, width = 280,
+    sidebar = sidebar(width = 280,
       selectInput("player", "Player", choices = NULL),
       selectInput("metric", "Game-by-game stat",
                   choices = c("Contested possessions" = "contested_poss_pfg", "Pressure acts" = "pressure_acts_pfg",
@@ -285,7 +293,7 @@ page_limits <- nav_panel("07 Straight talk", value = "limits",
 
 ui <- page_navbar(
   id = "tabs",
-  title = span(style = "font-family:Oswald;letter-spacing:.08em",
+  title = span(style = "font-family:'Barlow Condensed';letter-spacing:.08em",
                span(class = "rt-brand-club", "AFL"), " CLUB INSIGHTS"),
   window_title = "AFL Club Insights",
   theme = theme_app, header = tagList(app_style, uiOutput("club_css"),
@@ -310,6 +318,8 @@ server <- function(input, output, session) {
     if (isTruthy(x) && x %in% all_clubs && x != club()) x else default_comparison(clubs_by_ladder, club())
   })
   acc  <- reactive(club_accent(colours, club()))
+  pal  <- reactive(as.list(colours[colours$team == club(), c("bg", "surface", "line", "pattern", "jersey")]))
+  gth  <- reactive(gg_club(pal()$surface, pal()$line))
   ccol <- reactive(comparison_colour(colours, club(), comp()))
   bad  <- reactive(bad_colour(acc()))
   short <- reactive(colours$short[colours$team == club()])
@@ -336,7 +346,6 @@ server <- function(input, output, session) {
   output$club_css <- renderUI({
     a <- acc(); rgb <- paste(grDevices::col2rgb(a)[, 1], collapse = ",")
     jc <- strsplit(colours$jersey[colours$team == club()], "|", fixed = TRUE)[[1]]
-    stops <- paste(sprintf("%s %.1f%% %.1f%%", jc, 100 * (seq_along(jc) - 1) / length(jc), 100 * seq_along(jc) / length(jc)), collapse = ", ")
     tags$style(HTML(sprintf(paste(
       ":root { --acc:%1$s; --on-acc:%2$s; --bad:%3$s; --bs-primary:%1$s; --bs-primary-rgb:%4$s; --bs-link-color:%1$s; --bs-link-hover-color:%1$s; }",
       "html body .navbar { --bs-navbar-active-color:%1$s; --bs-navbar-hover-color:%1$s; --bs-nav-link-hover-color:%1$s; }",
@@ -346,7 +355,8 @@ server <- function(input, output, session) {
       "html body .selectize-dropdown .active, html body .selectize-dropdown .option.selected { background-color:%1$s !important; color:%2$s !important; }",
       ".selectize-input.focus, .form-control:focus, .form-select:focus { border-color:%1$s !important; box-shadow:0 0 0 .2rem rgba(%4$s,.35) !important; }"),
       a, text_on(a), bad(), rgb),
-      sprintf(".rt-sash { background:linear-gradient(90deg, %s) !important; box-shadow:0 0 0 3px %s; opacity:1 !important; }", stops, a)))
+      sprintf(":root { --bg:%s; --surf:%s; --line:%s; } body, .navbar, .bslib-page-navbar { background:%1$s !important; }", pal()$bg, pal()$surface, pal()$line),
+      sprintf(".rt-sash { background:%s !important; box-shadow:0 0 0 3px %s; opacity:1 !important; }", jersey_css(pal()$pattern, jc), a)))
   })
 
   # ---- Printable one-page club review (shown only when printing) ----
@@ -390,7 +400,7 @@ server <- function(input, output, session) {
     r <- rows(); heavy <- r %>% filter(margin <= -40)
     q_heavy <- sum(as.matrix(heavy[, c("q1_margin", "q2_margin", "q3_margin", "q4_margin")]) > 0)
     cp <- g("contested_poss"); to <- g("turnovers")
-    layout_columns(col_widths = c(3, 3, 3, 3),
+    div(class = "rt-scoreboard",
       kpi(sprintf("%+.1f", cp$avg_diff), sprintf("Contested possession difference a game (%s of 18)", ordinal(cp$rank_of_18))),
       kpi(sprintf("%+.1f", to$avg_diff), sprintf("Turnovers vs opponents a game (%s)",
           if (to$rank_of_18 == 1) "most in the league" else if (to$rank_of_18 == 18) "fewest in the league" else paste(ordinal(to$rank_of_18), "most of 18"))),
@@ -424,8 +434,8 @@ server <- function(input, output, session) {
       scale_shape_manual(values = setNames(c(16, 17), c(club(), comp()))) +
       scale_linetype_manual(values = setNames(c("solid", "22"), c(club(), comp()))) +
       scale_x_continuous(breaks = seq(0, 24, 2)) +
-      labs(x = "Round", y = paste(stat_label(input$match_stat), "(team minus opponent)")) + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = "Round", y = paste(stat_label(input$match_stat), "(team minus opponent)")) + gth()
+  }, bg = "transparent", res = 110)
   output$match_compare_note <- renderUI({
     s <- club_matches %>% filter(team %in% c(club(), comp())) %>%
       group_by(team) %>% summarise(avg = mean(.data[[input$match_stat]]), above = sum(.data[[input$match_stat]] > 0), n = n())
@@ -478,8 +488,8 @@ server <- function(input, output, session) {
                 position = position_dodge(.75), colour = "#FFFFFF", size = 5.5) +
       scale_fill_manual(values = fills) +
       scale_y_continuous(expand = expansion(mult = c(.15, .2))) +
-      labs(x = NULL, y = "Average quarter margin (points)") + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = NULL, y = "Average quarter margin (points)") + gth()
+  }, bg = "transparent", res = 110)
   output$margin_plot <- renderPlot({
     d <- match_sel()
     validate(need(nrow(d) > 0, "No games in the chosen rounds."))
@@ -487,8 +497,8 @@ server <- function(input, output, session) {
       ggplot(aes(round_number, margin, fill = result)) + geom_col(width = .8) +
       geom_hline(yintercept = 0, colour = MUTE) +
       scale_fill_manual(values = c("Win" = acc(), "Loss / draw" = "#5BC8FF", "Heavy loss" = bad())) + theme(legend.text = element_text(size = 12)) +
-      labs(x = "Round", y = "Margin") + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = "Round", y = "Margin") + gth()
+  }, bg = "transparent", res = 110)
   output$quarter_compare_title <- renderText(sprintf("Average quarter margin: %s vs %s (full season)", club(), comp()))
   output$quarter_compare_plot <- renderPlot({
     club_matches %>% filter(team %in% c(club(), comp())) %>%
@@ -502,8 +512,8 @@ server <- function(input, output, session) {
                 position = position_dodge(.75), colour = WHITE, size = 4.5) +
       scale_fill_manual(values = setNames(c(acc(), ccol()), c(club(), comp()))) +
       scale_y_continuous(expand = expansion(mult = c(.15, .2))) +
-      labs(x = NULL, y = "Average quarter margin (points)") + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = NULL, y = "Average quarter margin (points)") + gth()
+  }, bg = "transparent", res = 110)
 
   # ---- Players and Five seasons: Richmond only, say so when another club is picked ----
   missing_note <- function(what) renderUI({
@@ -540,8 +550,8 @@ server <- function(input, output, session) {
       scale_colour_manual(values = c(`TRUE` = acc(), `FALSE` = ccol()), guide = "none") +
       scale_size(range = c(1.8, 4.5), guide = "none") +
       coord_cartesian(xlim = c(0, 100), ylim = c(0, 105)) +
-      labs(x = "Pressure acts percentile", y = "Contested possessions percentile") + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = "Pressure acts percentile", y = "Contested possessions percentile") + gth()
+  }, bg = "transparent", res = 110)
   output$trend_plot <- renderPlot({
     req(input$player %in% young_c()$player_name)
     d <- by_game %>% filter(team == club(), player_name == input$player)
@@ -552,8 +562,8 @@ server <- function(input, output, session) {
       geom_hline(yintercept = mean(d[[input$metric]]), colour = ccol(), linetype = "dashed", linewidth = .9) +
       geom_line(colour = acc(), linewidth = 1) + geom_point(colour = acc(), size = 3.5) +
       scale_x_continuous(breaks = seq_len(nrow(d))) +
-      labs(x = "His game number (2026)", y = paste(lab, "per full game")) + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = "His game number (2026)", y = paste(lab, "per full game")) + gth()
+  }, bg = "transparent", res = 110)
   output$player_card <- renderUI({
     req(input$player %in% young_c()$player_name)
     p <- young_c()[young_c()$player_name == input$player, ][1, ]
@@ -571,8 +581,8 @@ server <- function(input, output, session) {
       ggplot(aes(season, value, colour = name, shape = name)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
       scale_colour_manual(values = c("Points for" = acc(), "Points against" = bad())) +
       scale_x_continuous(breaks = five$season) +
-      labs(x = NULL, y = "Average points a game") + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = NULL, y = "Average points a game") + gth()
+  }, bg = "transparent", res = 110)
   output$five_table <- renderUI({
     d <- five_c() %>% filter(between(season, input$seasons[1], input$seasons[2])) %>% arrange(desc(season))
     max_pct <- max(five$percentage)
@@ -626,8 +636,8 @@ server <- function(input, output, session) {
       geom_text(aes(label = label, hjust = ifelse(pct_gap >= 0, -0.08, 1.08)), colour = WHITE, size = 4.3) +
       scale_fill_manual(values = setNames(c(acc(), bad()), c(above, below)), drop = FALSE) +
       scale_x_continuous(limits = c(-60, 60), labels = function(x) paste0(x, "%"), oob = scales::squish) +
-      labs(x = paste(club(), "vs", demand_other(), "per full game (% difference)"), y = NULL) + gg_theme
-  }, bg = INK, res = 110)
+      labs(x = paste(club(), "vs", demand_other(), "per full game (% difference)"), y = NULL) + gth()
+  }, bg = "transparent", res = 110)
   output$demand_table_title <- renderText(paste("Gap to the top four, all position groups:", club()))
   output$demand_table <- renderUI({
     grp <- c("Backs", "Forwards", "Midfielders", "Rucks")

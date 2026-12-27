@@ -21,18 +21,21 @@ colour_gap <- function(a, b) sqrt(sum((hex_rgb(a) - hex_rgb(b))^2))
 text_on <- function(fill) if (contrast(fill, BG_DARK) >= contrast(fill, "#FFFFFF")) BG_DARK else "#FFFFFF"
 
 # A club's accent, a jersey colour bright enough to see on the dark cards (contrast 3 or more)
+club_surface <- function(colours, club) {
+  s <- colours$surface[colours$team == club]; if (length(s) && !is.na(s)) s else CARD_DARK
+}
 club_accent <- function(colours, club) {
   a <- colours$accent[colours$team == club]
-  if (contrast(a, CARD_DARK) < 3) a <- colours$alt[colours$team == club]
+  if (contrast(a, club_surface(colours, club)) < 3) a <- colours$alt[colours$team == club]
   a
 }
 
 # Colour for the comparison club: its own accent, unless that looks too close to the
 # primary club's accent, then its second colour, then sky blue as a last resort.
 comparison_colour <- function(colours, primary, other, min_gap = 0.45) {
-  p <- club_accent(colours, primary)
-  for (cand in c(colours$accent[colours$team == other], colours$alt[colours$team == other], "#5BC8FF", "#FFFFFF")) {
-    if (contrast(cand, CARD_DARK) >= 3 && colour_gap(cand, p) >= min_gap) return(cand)
+  p <- club_accent(colours, primary); surf <- club_surface(colours, primary)
+  for (cand in c(colours$accent[colours$team == other], colours$alt[colours$team == other], "#5BC8FF", "#FFFFFF", "#FFB000")) {
+    if (contrast(cand, surf) >= 3 && colour_gap(cand, p) >= min_gap) return(cand)
   }
   "#FFFFFF"
 }
@@ -63,4 +66,21 @@ default_comparison <- function(clubs_by_ladder, primary) clubs_by_ladder[clubs_b
 ordinal <- function(n) {
   if (n != round(n)) return(paste0(n, "th (tied)"))
   paste0(n, ifelse(n %% 100 %in% 11:13, "th", c("th", "st", "nd", "rd", rep("th", 6))[n %% 10 + 1]))
+}
+
+# ---- Jersey pattern for the diagonal band ------------------------------------------
+# Plain words: draws the club's home jersey (stripes, hoops, sash, yoke, chevron, panels
+# or plain) with CSS gradients, using the jersey colours in order.
+jersey_css <- function(pattern, cols) {
+  c1 <- cols[1]; c2 <- if (length(cols) > 1) cols[2] else cols[1]; c3 <- if (length(cols) > 2) cols[3] else c2
+  switch(pattern,
+    plain   = sprintf("linear-gradient(115deg, %1$s 0 40%%, %2$s 40%% 50%%, %1$s 50%%)", c1, c2),
+    stripes = sprintf("repeating-linear-gradient(90deg, %s 0 16px, %s 16px 32px)", c1, c2),
+    hoops   = if (length(cols) > 2) sprintf("repeating-linear-gradient(0deg, %s 0 34px, %s 34px 50px, %s 50px 66px)", c1, c2, c3)
+              else sprintf("repeating-linear-gradient(0deg, %s 0 28px, %s 28px 56px)", c1, c2),
+    sash    = sprintf("linear-gradient(115deg, %1$s 0 38%%, %2$s 38%% 60%%, %1$s 60%%)", c1, c2),
+    yoke    = sprintf("linear-gradient(180deg, %2$s 0 22%%, %3$s 22%% 27%%, %1$s 27%%)", c1, c2, c3),
+    chevron = sprintf("linear-gradient(150deg, %1$s 0 34%%, %2$s 34%% 44%%, %3$s 44%% 50%%, %1$s 50%%)", c1, c2, c3),
+    panels  = sprintf("linear-gradient(90deg, %s 0 33%%, %s 33%% 66%%, %s 66%%)", c1, c2, c3),
+    c1)
 }
