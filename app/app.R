@@ -107,7 +107,7 @@ app_style <- tags$style(HTML(sprintf("
   .navbar { background:%1$s !important; border-bottom:3px solid var(--acc); }
   .navbar .nav-link { font-family:'Oswald'; letter-spacing:.06em; text-transform:uppercase; font-size:1rem; color:#D6D6D6 !important; }
   .navbar .nav-link.active { color:var(--acc) !important; border-bottom:2px solid var(--acc); }
-  .navbar .nav-link:focus-visible, a:focus-visible, .selectize-input.focus, .form-control:focus { outline:2px solid var(--acc) !important; outline-offset:2px; box-shadow:none; }
+  *:focus-visible, .irs-handle:focus, .navbar .nav-link:focus-visible, a:focus-visible, .selectize-input.focus, .form-control:focus { outline:2px solid var(--acc) !important; outline-offset:2px; box-shadow:none; }
   .rt-brand-club { color:var(--acc); }
   .rt-club-pick { min-width:230px; margin:0 0 0 1rem; }
   .rt-club-pick .form-group { margin-bottom:0; }
@@ -147,7 +147,13 @@ app_style <- tags$style(HTML(sprintf("
   .rt-card { background:%4$s; color:%1$s; border-radius:18px; padding:1.3rem; height:100%%; border-top:6px solid var(--acc); }
   .rt-card h4 { font-family:'Oswald'; text-transform:uppercase; }
   .rt-card .tag { display:inline-block; background:%1$s; color:var(--acc); font-size:.7rem; padding:.15rem .55rem; border-radius:99px; font-family:'JetBrains Mono'; }
+  .rt-club-bar { display:flex; align-items:center; justify-content:flex-end; gap:.6rem; padding:.5rem 1.5rem 0; }
+  .rt-club-bar label { font-family:Oswald; letter-spacing:.08em; text-transform:uppercase; color:#d7d7d7; margin:0; }
+  .rt-club-bar .rt-club-pick { width:240px; }
+  .rt-club-bar .form-group { margin:0; }
   @media (max-width: 768px) {
+  .rt-club-bar { justify-content:stretch; padding:.5rem 1rem 0; }
+  .rt-club-bar .rt-club-pick { flex:1; width:auto; }
     .rt-sash { display:none; }
     .rt-title, .rt-point { max-width:100%%; }
     .tab-content > .tab-pane { padding:0 1rem 2rem 1rem; }
@@ -267,11 +273,13 @@ ui <- page_navbar(
   id = "tabs",
   title = span(style = "font-family:Oswald;letter-spacing:.08em",
                span(class = "rt-brand-club", textOutput("brand", inline = TRUE)), " DEVELOPMENT TRACKER"),
-  theme = theme_app, header = tagList(app_style, uiOutput("club_css")), fillable = FALSE,
-  page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits,
-  nav_spacer(),
-  nav_item(div(class = "rt-club-pick",
-               selectInput("club", label = NULL, choices = all_clubs, selected = "Richmond", width = "100%")))
+  theme = theme_app, header = tagList(app_style, uiOutput("club_css"),
+                   div(class = "rt-club-bar",
+                       tags$label(`for` = "club", "Club"),
+                       div(class = "rt-club-pick",
+                           selectInput("club", label = NULL, choices = all_clubs, selected = "Richmond", width = "100%")))),
+  fillable = FALSE,
+  page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits
 )
 
 # ---- 5. Server -------------------------------------------------------------------
