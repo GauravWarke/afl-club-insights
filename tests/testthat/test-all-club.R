@@ -91,7 +91,7 @@ test_that("app: all 18 clubs load, no self-comparison, no stale text", {
       expect_match(hdr, a, fixed = TRUE)
       if (!is.null(prev) && !grepl(prev, a, fixed = TRUE) && !grepl(a, prev, fixed = TRUE)) expect_false(grepl(prev, hdr, fixed = TRUE))
       expect_match(output$demand_title, paste(a, "vs Top four"), fixed = TRUE)
-      expect_true(is.null(output$players_notice) == (a == "Richmond") || a == "Richmond")
+      expect_null(output$players_notice$html)            # Release B: players built for every club, no banner
       if (a %in% c("Richmond", "Collingwood", "Sydney Swans")) {   # every chart draws without error
         for (o in c("match_compare_plot", "quarter_plot", "margin_plot", "quarter_compare_plot", "demand_plot"))
           expect_type(output[[o]], "list")

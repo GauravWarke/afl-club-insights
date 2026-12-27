@@ -1,7 +1,7 @@
 """Step 5: young-player tracker (Python).
 
 Plain words:
-  For every Richmond player under 23 who played 5+ games in 2026:
+  For every player under 23 (all 18 clubs) who played 5+ games in 2026:
     - work out his output per full game (adjusted for time on ground)
     - compare it with all under-23 players in the league (percentile)
     - check whether he held his level across the season (first half vs second half)
@@ -48,10 +48,13 @@ for m in METRICS:
     season = season.merge((halves[(f"{m}_pfg", "second")] - halves[(f"{m}_pfg", "first")]).rename(f"{m}_change").reset_index(),
                           on="player_id", how="left")
 
-ric = season[season["team"] == "Richmond"].round(1).sort_values("pressure_acts_pctile", ascending=False)
-ric.to_csv("outputs/young_tracker_2026.csv", index=False)
-young[young["team"] == "Richmond"][["player_name", "round_number", "game_no", "tog_pct"] + list(METRICS) +
-      [f"{m}_pfg" for m in METRICS]].round(1).to_csv("outputs/young_tracker_by_game_2026.csv", index=False)
+# All clubs are saved; the app filters to the club picked. Percentiles stay league-wide,
+# so a player's number is the same whichever club is selected.
+season = season.round(1).sort_values(["team", "pressure_acts_pctile"], ascending=[True, False])
+season.to_csv("outputs/young_tracker_2026.csv", index=False)
+young[young["player_id"].isin(season["player_id"])][["player_id", "player_name", "team", "round_number", "game_no", "tog_pct"] +
+      list(METRICS) + [f"{m}_pfg" for m in METRICS]].round(1).to_csv("outputs/young_tracker_by_game_2026.csv", index=False)
+ric = season[season["team"] == "Richmond"]
 
 print("league under-23 players with 5+ games:", len(season), "| Richmond:", len(ric))
 cols = ["player_name", "games", "age", "avg_tog"] + [f"{m}_pctile" for m in METRICS] + ["pressure_acts_change", "disposals_change", "contested_poss_change"]

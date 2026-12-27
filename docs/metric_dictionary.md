@@ -65,3 +65,12 @@ Source: AFL official match data via fitzRoy (`fetch_player_stats`, `fetch_result
 | Head-to-head | the club's rows where the opponent is the comparison club | points | actual meetings | Real games between the two clubs, kept apart from the round-by-round lines. |
 
 Business meaning: the same questions (where are games lost, when, and what does a game demand) can now be asked of any club, which is how an opposition or list analyst would use it. Descriptive only: no significance tests or forecasts in Release A, because each game appears twice (once per side) and those rows are not independent.
+
+## Release B: every club (Players, Five seasons, printable review)
+
+| Metric | Source | Formula | Unit / scale | Comparison group | Business meaning |
+|---|---|---|---|---|---|
+| Ladder place (by season) | Official AFL results via `fitzRoy::fetch_results(source = "AFL")`, `R/09_all_club_five_seasons.R` | Sort clubs by premiership points (4 a win, 2 a draw), then percentage | 1st–18th | All 18 clubs, same season, home-and-away only | Where the club finished; finals are top 8 (top 10 from 2026) |
+| Percentage (by season) | Same | Points for ÷ points against × 100 | % (100 = scored as much as conceded) | Same club | Over 100 = outscored opponents across the season |
+| Average points for / against | Same | Total points ÷ games | Points a game | Same club | Attack and defence trend over five seasons |
+| Under-23 percentile (any club) | Official AFL player stats via fitzRoy, `python/05_young_player_tracker.py` | Rank of per-full-game value among all 194 league under-23s with 5+ games × 100 | 0–100 (50 = league middle) | Whole league, not just the club, so a number means the same for every club | How a young player compares with his age group across the AFL |

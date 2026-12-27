@@ -40,3 +40,10 @@ Raw rows: `outputs/young_tracker_by_game_2026.csv` (filter player_name = Sam Cum
 ## Copyright
 
 © 2026 Gaurav Warke. All rights reserved. This project is shared for viewing only. Copying, reusing, reverse engineering or using it to train AI is not permitted without written permission. See [LICENSE](LICENSE). To ask for permission, contact me on [LinkedIn](https://www.linkedin.com/in/gaurav-warke-b5493b394).
+
+
+### Release B (all clubs)
+- `R/09_all_club_five_seasons.R`: five seasons, 2022–2026, for all 18 clubs, with ladder place.
+- `python/05_young_player_tracker.py` now saves under-23s for every club (percentiles stay league-wide).
+- The app's Players and Five seasons pages follow the club picker. A **Print club review** button makes a one-page A4 summary (Save as PDF).
+- Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'`.

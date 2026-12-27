@@ -26,13 +26,14 @@ read_out <- function(f) read.csv(file.path("data", f))
 
 link      <- read_out("team_league_link.csv")
 model     <- read_out("team_margin_model.csv")
-five      <- read_out("richmond_five_seasons.csv")          # Richmond only
-young     <- read_out("young_tracker_2026.csv")             # Richmond only
-by_game   <- read_out("young_tracker_by_game_2026.csv")     # Richmond only
+five      <- read_out("club_five_seasons.csv")              # all 18 clubs, 2022-2026
+young     <- read_out("young_tracker_2026.csv")             # all clubs; percentiles are league-wide
+by_game   <- read_out("young_tracker_by_game_2026.csv")     # all clubs
 demands_by_team <- read_out("match_demands_by_team_2026.csv")   # every club, by position group
 club_matches <- read_out("club_matches_2026.csv")           # every club's games (R/08_all_club_data.R)
 club_profile <- read_out("club_profile_2026.csv")           # every club's season averages and ranks
 colours   <- read_out("club_colours.csv")
+quarters_by_team <- read_out("quarters_by_team_2026.csv")  # every club, average margin by quarter
 
 # Ladder: most wins, then percentage (points for / points against)
 ladder <- club_matches %>% group_by(team) %>%
@@ -147,6 +148,19 @@ app_style <- tags$style(HTML(sprintf("
   .rt-card { background:%4$s; color:%1$s; border-radius:18px; padding:1.3rem; height:100%%; border-top:6px solid var(--acc); }
   .rt-card h4 { font-family:'Oswald'; text-transform:uppercase; }
   .rt-card .tag { display:inline-block; background:%1$s; color:var(--acc); font-size:.7rem; padding:.15rem .55rem; border-radius:99px; font-family:'JetBrains Mono'; }
+  .rt-print-btn { font-family:Oswald; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--acc); color:#fff; background:transparent; padding:.35rem .9rem; margin-right:auto; }
+  .rt-print { display:none; }
+  @media print {
+    body { background:#fff !important; color:#111 !important; }
+    .navbar, .rt-club-bar, .tab-content, .rt-notice { display:none !important; }
+    .rt-print { display:block !important; color:#111; font-family:Inter, sans-serif; padding:0; }
+    .rt-print h1 { font-family:Oswald; font-size:26pt; margin:0 0 4pt; color:#111; }
+    .rt-print h2 { font-family:Oswald; font-size:13pt; margin:14pt 0 4pt; border-bottom:2pt solid var(--acc); color:#111; }
+    .rt-print table { width:100%%; border-collapse:collapse; font-size:10pt; }
+    .rt-print td, .rt-print th { border-bottom:1px solid #ccc; padding:3pt 4pt; text-align:left; color:#111; }
+    .rt-print .src { font-size:8pt; color:#555; margin-top:12pt; }
+    @page { size:A4; margin:14mm; }
+  }
   .rt-club-bar { display:flex; align-items:center; justify-content:flex-end; gap:.6rem; padding:.5rem 1.5rem 0; }
   .rt-club-bar label { font-family:Oswald; letter-spacing:.08em; text-transform:uppercase; color:#d7d7d7; margin:0; }
   .rt-club-bar .rt-club-pick { width:240px; }
@@ -171,7 +185,7 @@ page_overview <- nav_panel("01 Overview", value = "overview",
   layout_columns(col_widths = c(4, 4, 4),
     div(class = "rt-card", span(class = "tag", "02 TEAM"), h4("Where games were won and lost"), p("Team stats against opponents, ranked across all 18 clubs, plus any club side by side.")),
     div(class = "rt-card", span(class = "tag", "03 QUARTERS"), h4("When games were won and lost"), p("Heavy losses against other games, quarter by quarter.")),
-    div(class = "rt-card", span(class = "tag", "04 PLAYERS"), h4("Who is developing"), p("Richmond under-23s against the league's young players (Richmond only for now).")))
+    div(class = "rt-card", span(class = "tag", "04 PLAYERS"), h4("Who is developing"), p("Each club's under-23s against every young player in the league.")))
 )
 
 page_team <- nav_panel("02 Team", value = "team",
@@ -212,10 +226,10 @@ page_quarters <- nav_panel("03 Quarters", value = "quarters",
 page_players <- nav_panel("04 Players", value = "players",
   uiOutput("players_notice"),
   page_header("04 / PLAYERS", "Who is winning the ball",
-              "Richmond under-23s, per full game (adjusted for time on ground), as a percentile of every under-23 in the league with 5+ games."),
+              "The club's under-23s, per full game (adjusted for time on ground), as a percentile of every under-23 in the league with 5+ games."),
   layout_sidebar(
     sidebar = sidebar(bg = INK, width = 280,
-      selectInput("player", "Player", choices = young$player_name, selected = young$player_name[1]),
+      selectInput("player", "Player", choices = NULL),
       selectInput("metric", "Game-by-game stat",
                   choices = c("Contested possessions" = "contested_poss_pfg", "Pressure acts" = "pressure_acts_pfg",
                               "Disposals" = "disposals_pfg", "Score involvements" = "score_involvements_pfg",
@@ -229,16 +243,15 @@ page_players <- nav_panel("04 Players", value = "players",
 
 page_history <- nav_panel("05 Five seasons", value = "history",
   uiOutput("history_notice"),
-  page_header("05 / CONTEXT", "From finals to the rebuild",
-              "Richmond home-and-away results, 2022 to 2026. Scoring fell from 98 to about 64 points a game."),
+  uiOutput("history_header"),
   sliderInput("seasons", "Seasons", min = min(five$season), max = max(five$season), value = range(five$season), step = 1, sep = "", width = "50%"),
   layout_columns(col_widths = c(7, 5),
     card(full_screen = TRUE, card_header("Average points a game"), plotOutput("five_plot", height = "400px")),
     card(card_header("Record by season"), uiOutput("five_table")))
 )
 
-page_demands <- nav_panel("07 Match-stat benchmarks", value = "demands",
-  page_header("07 / MATCH-STAT BENCHMARKS", "What a real game asks for",
+page_demands <- nav_panel("06 Match-stat benchmarks", value = "demands",
+  page_header("06 / MATCH-STAT BENCHMARKS", "What a real game asks for",
               "Per full game, by position group, 2026. Match statistics only, not physical workload (no GPS). These are targets a training drill can be compared with."),
   layout_columns(col_widths = c(4, 8),
     div(
@@ -250,8 +263,8 @@ page_demands <- nav_panel("07 Match-stat benchmarks", value = "demands",
   card(card_header(textOutput("demand_table_title", inline = TRUE)), uiOutput("demand_table"))
 )
 
-page_limits <- nav_panel("08 Straight talk", value = "limits",
-  page_header("08 / LIMITS", "What this can't tell you",
+page_limits <- nav_panel("07 Straight talk", value = "limits",
+  page_header("07 / LIMITS", "What this can't tell you",
               "Public data only. These are questions to check with vision, not answers."),
   layout_columns(col_widths = c(6, 6),
     div(class = "rt-card", h4("Limits"), tags$ul(
@@ -259,7 +272,7 @@ page_limits <- nav_panel("08 Straight talk", value = "limits",
       tags$li("Pressure acts are counts, not quality, and are inflated for a side that loses the ball often."),
       tags$li("Per-full-game rates assume output scales with time on ground."),
       tags$li("Match-by-match lines line up rounds, not opponents: two clubs played different teams each round. Real meetings are listed separately."),
-      tags$li("Player tracking and five-season history are built for Richmond only."),
+      tags$li("Player percentiles compare each young player with every under-23 in the league (194 players with 5+ games), not only his own club."),
       tags$li("One season. Descriptive only: association, not cause, and no forecasts."))),
     div(class = "rt-card", h4("Questions for coaches"), tags$ol(
       tags$li("In competitive games, what changes in Q2 and Q3: rotations, stoppage set-ups, or ball use?"),
@@ -275,9 +288,12 @@ ui <- page_navbar(
                span(class = "rt-brand-club", textOutput("brand", inline = TRUE)), " DEVELOPMENT TRACKER"),
   theme = theme_app, header = tagList(app_style, uiOutput("club_css"),
                    div(class = "rt-club-bar",
+                       tags$button(type = "button", class = "btn rt-print-btn", onclick = "window.print()",
+                                   `aria-label` = "Print or save this club's one-page review as PDF", "Print club review"),
                        tags$label(`for` = "club", "Club"),
                        div(class = "rt-club-pick",
                            selectInput("club", label = NULL, choices = all_clubs, selected = "Richmond", width = "100%")))),
+  footer = uiOutput("print_review"),
   fillable = FALSE,
   page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits
 )
@@ -326,6 +342,34 @@ server <- function(input, output, session) {
       "html body .selectize-dropdown .active, html body .selectize-dropdown .option.selected { background-color:%1$s !important; color:%2$s !important; }",
       ".selectize-input.focus, .form-control:focus, .form-select:focus { border-color:%1$s !important; box-shadow:0 0 0 .2rem rgba(%4$s,.35) !important; }"),
       a, text_on(a), bad(), rgb)))
+  })
+
+  # ---- Printable one-page club review (shown only when printing) ----
+  output$print_review <- renderUI({
+    r <- rows(); w <- sum(r$margin > 0); l <- sum(r$margin < 0); d <- sum(r$margin == 0)
+    tab <- function(head, body) tags$table(tags$thead(tags$tr(lapply(head, tags$th))),
+                                           tags$tbody(lapply(body, function(x) tags$tr(lapply(x, tags$td)))))
+    stats <- lapply(stat_rows, function(x) { row <- g(x[[1]]); list(x[[2]], sprintf("%+.1f", row$avg_diff), paste(ordinal(row$rank_of_18), "of 18")) })
+    qs <- quarters_by_team %>% filter(team == club())
+    yc <- young_c() %>% arrange(desc(contested_poss_pctile)) %>% head(6)
+    fv <- five_c() %>% arrange(desc(season))
+    div(class = "rt-print",
+      h1(sprintf("%s 2026 club review", club())),
+      p(sprintf("%d wins, %d losses%s, %s on the ladder (home-and-away).", w, l, if (d) sprintf(", %d draw%s", d, if (d > 1) "s" else "") else "",
+                ordinal(match(club(), clubs_by_ladder)))),
+      h2("Team stats: club minus opponent, average a game"),
+      tab(c("Stat", "Average difference", "Rank (1 = highest)"), stats),
+      h2("Quarters: average margin"),
+      tab(c("Quarter", "Average margin", "Quarters won"),
+          lapply(seq_len(nrow(qs)), function(i) list(toupper(sub("_margin", "", qs$quarter[i])), sprintf("%+.1f", qs$avg_margin[i]), sprintf("%d of %d", qs$quarters_won[i], qs$games[i])))),
+      h2("Under-23s: top 6 by contested possessions (league percentile)"),
+      if (nrow(yc)) tab(c("Player", "Games", "Contested", "Pressure", "Disposals"),
+          lapply(seq_len(nrow(yc)), function(i) list(yc$player_name[i], yc$games[i], yc$contested_poss_pctile[i], yc$pressure_acts_pctile[i], yc$disposals_pctile[i])))
+      else p("No under-23 players with 5+ games."),
+      h2("Five seasons"),
+      tab(c("Season", "Ladder", "W-L-D", "Percentage"),
+          lapply(seq_len(nrow(fv)), function(i) list(fv$season[i], ordinal(fv$ladder[i]), sprintf("%d-%d-%d", fv$wins[i], fv$losses[i], fv$draws[i]), sprintf("%.1f%%", fv$percentage[i])))),
+      p(class = "src", "Source: official AFL match and player statistics via the fitzRoy R package. Home-and-away games only. Descriptive figures, not forecasts. Percentiles compare with every under-23 in the league with 5+ games. Made with the Tigers Development Tracker."))
   })
 
   # ---- Overview ----
@@ -462,35 +506,52 @@ server <- function(input, output, session) {
     notice(HTML(sprintf("<b>%s is shown for Richmond only.</b> The %s files have not been built for %s yet, so this page still shows Richmond.", what,
                         if (what == "Player tracking") "player-by-player" else "five-season results", club())))
   })
-  output$players_notice <- missing_note("Player tracking")
-  output$history_notice <- missing_note("Five-season history")
+  output$players_notice <- renderUI(NULL)
+  output$history_notice <- renderUI(NULL)
+  young_c <- reactive(young %>% filter(team == club()))
+  five_c  <- reactive(five %>% filter(club == club()))
+  observeEvent(club(), {
+    yc <- young_c()
+    updateSelectInput(session, "player", choices = yc$player_name, selected = yc$player_name[1])
+  })
+  output$history_header <- renderUI({
+    d <- five_c() %>% arrange(season); first <- d[1, ]; last <- d[nrow(d), ]; best <- d[which.min(d$ladder), ]
+    title <- if (club() == "Richmond") "From finals to the rebuild" else sprintf("%s since %d", club(), first$season)
+    point <- sprintf("Home-and-away results, %d to %d. Best finish: %s in %d (%d wins). Scoring went from %.0f to %.0f points a game; %d ended %s.",
+                     first$season, last$season, ordinal(best$ladder), best$season, best$wins,
+                     first$avg_for, last$avg_for, last$season, ordinal(last$ladder))
+    page_header("05 / CONTEXT", title, point)
+  })
 
   output$scatter_plot <- renderPlot({
-    young %>% filter(games >= input$min_games) %>% mutate(sel = player_name == input$player) %>%
+    req(nrow(young_c()) > 0)
+    young_c() %>% filter(games >= input$min_games) %>% mutate(sel = player_name == input$player) %>%
       ggplot(aes(pressure_acts_pctile, contested_poss_pctile)) +
-      geom_hline(yintercept = 50, colour = "#555", linetype = "dashed") + geom_vline(xintercept = 50, colour = "#555", linetype = "dashed") +
+      geom_hline(yintercept = 50, colour = "#555555", linetype = "dashed") + geom_vline(xintercept = 50, colour = "#555555", linetype = "dashed") +
       geom_point(aes(size = games, colour = sel), alpha = .9) +
       geom_text_repel(aes(label = sub(".* ", "", player_name), colour = sel), size = 3.4, seed = 1,
                       box.padding = .35, point.padding = .25, force = 2, max.overlaps = Inf,
-                      min.segment.length = .3, segment.colour = "#555", segment.size = .3) +
-      scale_colour_manual(values = c(`TRUE` = "#FFD200", `FALSE` = "#5BC8FF"), guide = "none") +
+                      min.segment.length = .3, segment.colour = "#555555", segment.size = .3) +
+      scale_colour_manual(values = c(`TRUE` = acc(), `FALSE` = ccol()), guide = "none") +
       scale_size(range = c(1.8, 4.5), guide = "none") +
       coord_cartesian(xlim = c(0, 100), ylim = c(0, 105)) +
       labs(x = "Pressure acts percentile", y = "Contested possessions percentile") + gg_theme
   }, bg = INK, res = 110)
   output$trend_plot <- renderPlot({
-    d <- by_game %>% filter(player_name == input$player)
+    req(input$player %in% young_c()$player_name)
+    d <- by_game %>% filter(team == club(), player_name == input$player)
     lab <- names(which(c("Contested possessions" = "contested_poss_pfg", "Pressure acts" = "pressure_acts_pfg",
                          "Disposals" = "disposals_pfg", "Score involvements" = "score_involvements_pfg",
                          "Intercepts" = "intercepts_pfg") == input$metric))
     ggplot(d, aes(game_no, .data[[input$metric]])) +
-      geom_hline(yintercept = mean(d[[input$metric]]), colour = "#5BC8FF", linetype = "dashed", linewidth = .9) +
-      geom_line(colour = "#FFD200", linewidth = 1) + geom_point(colour = "#FFD200", size = 3.5) +
+      geom_hline(yintercept = mean(d[[input$metric]]), colour = ccol(), linetype = "dashed", linewidth = .9) +
+      geom_line(colour = acc(), linewidth = 1) + geom_point(colour = acc(), size = 3.5) +
       scale_x_continuous(breaks = seq_len(nrow(d))) +
       labs(x = "His game number (2026)", y = paste(lab, "per full game")) + gg_theme
   }, bg = INK, res = 110)
   output$player_card <- renderUI({
-    p <- young[young$player_name == input$player, ]
+    req(input$player %in% young_c()$player_name)
+    p <- young_c()[young_c()$player_name == input$player, ][1, ]
     div(style = "margin-top:1rem",
         kpi(p$games, sprintf("games · age %.1f at season start · %.0f%% time on ground", p$age, p$avg_tog)),
         br(),
@@ -499,32 +560,31 @@ server <- function(input, output, session) {
           p$contested_poss_pctile, p$pressure_acts_pctile, p$disposals_pctile, p$disposals_change))))
   })
   output$five_plot <- renderPlot({
-    five %>% filter(between(season, input$seasons[1], input$seasons[2])) %>%
+    five_c() %>% filter(between(season, input$seasons[1], input$seasons[2])) %>%
       select(season, `Points for` = avg_for, `Points against` = avg_against) %>%
       pivot_longer(-season) %>%
       ggplot(aes(season, value, colour = name, shape = name)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
-      scale_colour_manual(values = c("Points for" = "#FFD200", "Points against" = "#FF6B5B")) +
+      scale_colour_manual(values = c("Points for" = acc(), "Points against" = bad())) +
       scale_x_continuous(breaks = five$season) +
       labs(x = NULL, y = "Average points a game") + gg_theme
   }, bg = INK, res = 110)
   output$five_table <- renderUI({
-    coach <- c(`2022` = "Hardwick", `2023` = "Hardwick / McQualter", `2024` = "Yze", `2025` = "Yze", `2026` = "Yze")
-    d <- five %>% filter(between(season, input$seasons[1], input$seasons[2])) %>% arrange(desc(season))
+    d <- five_c() %>% filter(between(season, input$seasons[1], input$seasons[2])) %>% arrange(desc(season))
     max_pct <- max(five$percentage)
     rws <- lapply(seq_len(nrow(d)), function(i) {
-      r <- d[i, ]; bar_col <- if (r$percentage >= 100) "#FFD200" else "#FF6B5B"
+      r <- d[i, ]; bar_col <- if (r$percentage >= 100) acc() else bad()
       tags$tr(
         tags$td(class = "rt-t-season", r$season),
-        tags$td(class = "rt-t-coach", coach[as.character(r$season)]),
-        tags$td(class = "rt-t-num", HTML(sprintf("<span style='color:#FFD200'>%d</span>&ndash;%d&ndash;%d", r$wins, r$losses, r$draws))),
+        tags$td(class = "rt-t-num", ordinal(r$ladder)),
+        tags$td(class = "rt-t-num", HTML(sprintf("<span style='color:%s'>%d</span>&ndash;%d&ndash;%d", acc(), r$wins, r$losses, r$draws))),
         tags$td(div(class = "rt-t-pct",
           div(class = "rt-t-bar-wrap", div(class = "rt-t-bar", style = sprintf("width:%.0f%%;background:%s", 100 * r$percentage / max_pct, bar_col))),
           span(class = "rt-t-num", sprintf("%.1f%%", r$percentage)))))
     })
     tags$table(class = "rt-table",
-      tags$thead(tags$tr(tags$th("Season"), tags$th("Coach"), tags$th(class = "rt-t-num", "W–L–D"), tags$th("Percentage"))),
+      tags$thead(tags$tr(tags$th("Season"), tags$th(class = "rt-t-num", "Ladder"), tags$th(class = "rt-t-num", "W–L–D"), tags$th("Percentage"))),
       tags$tbody(rws),
-      tags$caption("Richmond, home-and-away only. Yellow bar = percentage 100% or more (scored more than conceded); coral = below 100%."))
+      tags$caption(sprintf("%s, home-and-away only. Ladder = end of home-and-away season (premiership points, then percentage). Club-colour bar = percentage 100%% or more (scored more than conceded); red bar = below 100%%.", club())))
   })
 
   # ---- Match-stat benchmarks ----

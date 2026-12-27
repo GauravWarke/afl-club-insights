@@ -181,3 +181,9 @@ The club picker (top right) sets the **primary club**. Everything below uses `ap
 - **Page 03:** the heavy-loss split and match bars use the primary club's games. The club-vs-club quarter chart is full season and is not changed by the sliders (said on the page).
 - **Page 07 (renamed "Match-stat benchmarks"):** % gap = (primary − comparison) ÷ comparison × 100. The table compares the primary club with the top four and the league, pooled by player-games. If the primary club is in the top four, the page says so.
 - **Pages 04 and 05:** built for Richmond only. When another club is picked, a notice says so and the page keeps showing Richmond.
+
+## Release B: Players and Five seasons for every club
+
+- **Page 04 Players:** the same two charts as before, filtered to the club you pick. Percentiles are still worked out against all 194 league under-23s with 5+ games, so Richmond's numbers are unchanged (for example Taj Hotton is still 93rd percentile for contested possessions).
+- **Page 05 Five seasons:** points for and against a game by season, plus a table of ladder place, W–L–D and percentage. Ladder = premiership points (4 a win, 2 a draw), then percentage, home-and-away games only. Example: Carlton 2023 = 5th; Richmond 2022 = 7th, 13-8-1, 121.6%.
+- **Print club review:** the button above the pages opens your browser's print window. Choose "Save as PDF" for a one-page A4 summary: record, team stats with ranks, quarter margins, top 6 under-23s by contested possessions, and five seasons. Same numbers as the pages; nothing new is calculated.
