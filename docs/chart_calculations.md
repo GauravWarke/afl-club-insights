@@ -170,3 +170,14 @@ All three use `R/07_team_comparisons.R`, which works out the same numbers for ev
 **How to read it:** coral bar to the left = Richmond players in that role did less than the chosen club's players. The label shows the % gap, then Richmond's number vs the other club's.
 
 **The table under the chart** still compares with the top four, for all position groups at once.
+
+## Release A: every chart follows the club you pick
+The club picker (top right) sets the **primary club**. Everything below uses `app/data/club_matches_2026.csv` and `club_profile_2026.csv` from `R/08_all_club_data.R`.
+
+- **Colours:** each club has an accent from `app/data/club_colours.csv`, chosen to read on the dark page (contrast 4.5:1 or more on the cards; checked in the tests). The accent colours the header line, page sash, tab highlight, buttons, sliders, table headings and the primary club in every chart. The comparison club gets its own accent, or its second colour (or sky blue) if the two look too alike. Lines also differ by shape (circle vs triangle) and line type (solid vs dashed), so no chart relies on colour alone. "Below / worse" uses coral, or lavender when the club accent is itself red.
+- **Page 01 headline numbers:** contested possession and turnover differentials with their rank of 18; quarters won in losses by 40+ (out of 4 × the number of such losses); wins.
+- **Page 02 finding rows:** season average differential and rank of 18. The sentence says "more" or "fewer" from the sign. The big number is in the club colour when it is a weakness (below opponents for ball-winning stats, above for turnovers), as on the original Richmond page.
+- **Page 02 head-to-head table:** actual meetings only, with scores, margin and quarter margins from the primary club's side.
+- **Page 03:** the heavy-loss split and match bars use the primary club's games. The club-vs-club quarter chart is full season and is not changed by the sliders (said on the page).
+- **Page 07 (renamed "Match-stat benchmarks"):** % gap = (primary − comparison) ÷ comparison × 100. The table compares the primary club with the top four and the league, pooled by player-games. If the primary club is in the top four, the page says so.
+- **Pages 04 and 05:** built for Richmond only. When another club is picked, a notice says so and the page keeps showing Richmond.

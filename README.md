@@ -15,8 +15,11 @@
 6. `python/06_build_brief.py` - builds `outputs/Richmond_2026_Tracker_Brief.pdf`.
 7. `R/06_match_demands.R` - match demands by position group (Richmond, top four, league): the match side of a training-versus-match comparison.
 8. `R/07_team_comparisons.R` - the same numbers for every club, so the dashboard can compare Richmond with any club picked from a dropdown.
-9. `R/05_prepare_app_data.R` - copies the result tables into `app/data`, so the dashboard folder is self-contained.
-10. `app/app.R` - the Shiny dashboard. Run `shiny::runApp("app")` from the project folder. The `app` folder runs on its own, so it can be deployed to shinyapps.io as it is.
+9. `R/08_all_club_data.R` - all 18 clubs' games and season averages (scores, quarter margins, stat differentials, ranks), so the whole dashboard can switch club.
+10. `R/05_prepare_app_data.R` - copies the result tables into `app/data`, so the dashboard folder is self-contained.
+11. `app/app.R` - the Shiny dashboard. Pick any club at the top right: colours, text and the team pages follow it (Richmond is the starting club; Players and Five seasons are Richmond only). Run `shiny::runApp("app")` from the project folder. The `app` folder runs on its own, so it can be deployed to shinyapps.io as it is.
+
+Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'` checks all 18 clubs, all 306 club pairs, Richmond's numbers against the baseline, and colour contrast. Baseline record: `docs/baseline_release_A.md`.
 
 The raw `data` folder is not in this repo: run step 1 to download it again from the AFL website.
 
