@@ -20,10 +20,10 @@ colour_gap <- function(a, b) sqrt(sum((hex_rgb(a) - hex_rgb(b))^2))
 # Text colour to put on top of an accent fill (dark or white, whichever reads better)
 text_on <- function(fill) if (contrast(fill, BG_DARK) >= contrast(fill, "#FFFFFF")) BG_DARK else "#FFFFFF"
 
-# A club's accent, made light enough to read on the dark cards (contrast 4.5 or more)
+# A club's accent, a jersey colour bright enough to see on the dark cards (contrast 3 or more)
 club_accent <- function(colours, club) {
   a <- colours$accent[colours$team == club]
-  if (contrast(a, CARD_DARK) < 4.5) a <- colours$alt[colours$team == club]
+  if (contrast(a, CARD_DARK) < 3) a <- colours$alt[colours$team == club]
   a
 }
 
@@ -32,7 +32,7 @@ club_accent <- function(colours, club) {
 comparison_colour <- function(colours, primary, other, min_gap = 0.45) {
   p <- club_accent(colours, primary)
   for (cand in c(colours$accent[colours$team == other], colours$alt[colours$team == other], "#5BC8FF", "#FFFFFF")) {
-    if (contrast(cand, CARD_DARK) >= 4.5 && colour_gap(cand, p) >= min_gap) return(cand)
+    if (contrast(cand, CARD_DARK) >= 3 && colour_gap(cand, p) >= min_gap) return(cand)
   }
   "#FFFFFF"
 }

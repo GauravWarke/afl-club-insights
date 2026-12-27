@@ -1,8 +1,10 @@
-# Richmond 2026: where the games were lost, and who is developing
+# AFL Club Insights: where every club's games were won and lost, and who is developing
 
-**What:** a public-data review of Richmond's 2026 season. It answers two questions: which parts of the game Richmond lost most heavily, and which under-23 players held or grew their output.
-**Why:** Richmond is rebuilding around young draftees, so tracking development each week matters as much as results.
-**Who it is for:** the football analysis and development staff, as a starting point for review with vision.
+**Live dashboard:** https://gauravwarke.github.io/afl-club-insights/
+
+**What:** a public-data review of the 2026 AFL season for all 18 clubs. Pick a club and every page follows it: which parts of the game it won or lost, when in games it slipped, how its under-23 players compare with the league, and its last five seasons. The colours change to the club's jersey colours.
+**Why:** it started as a Richmond review (Richmond is still the default club); the same questions apply to every club.
+**Who it is for:** football analysis and development staff, as a starting point for review with vision.
 **When to use it:** end-of-season review, and as a template that could run weekly in season.
 **Stack:** R (data export, team analysis, Shiny dashboard), Python (cleaning, player tracker, PDF).
 

@@ -1,4 +1,4 @@
-# AFL 2026 Development Tracker - Shiny dashboard (all clubs)
+# AFL Club Insights - Shiny dashboard (all 18 clubs)
 #
 # Plain words: a dashboard that shows results already made by the R and Python
 # scripts. It does no new analysis; every number is read from a CSV.
@@ -106,7 +106,8 @@ app_style <- tags$style(HTML(sprintf("
   .card { background:%3$s; border:1px solid #2E2E2E; }
   .card-header { border-bottom:2px solid var(--acc); }
   .navbar { background:%1$s !important; border-bottom:3px solid var(--acc); }
-  .navbar .nav-link { font-family:'Oswald'; letter-spacing:.06em; text-transform:uppercase; font-size:1rem; color:#D6D6D6 !important; }
+  .navbar .nav-link { font-family:'Oswald'; letter-spacing:.04em; text-transform:uppercase; font-size:.95rem; color:#D6D6D6 !important; padding:.5rem .55rem !important; white-space:nowrap; }
+  @media (min-width: 992px) { .navbar > .container-fluid, .navbar .navbar-collapse, .navbar .navbar-nav { flex-wrap:nowrap !important; } .navbar-brand { margin-right:1.2rem; white-space:nowrap; } }
   .navbar .nav-link.active { color:var(--acc) !important; border-bottom:2px solid var(--acc); }
   *:focus-visible, .irs-handle:focus, .navbar .nav-link:focus-visible, a:focus-visible, .selectize-input.focus, .form-control:focus { outline:2px solid var(--acc) !important; outline-offset:2px; box-shadow:none; }
   .rt-brand-club { color:var(--acc); }
@@ -250,7 +251,7 @@ page_history <- nav_panel("05 Five seasons", value = "history",
     card(card_header("Record by season"), uiOutput("five_table")))
 )
 
-page_demands <- nav_panel("06 Match-stat benchmarks", value = "demands",
+page_demands <- nav_panel("06 Benchmarks", value = "demands",
   page_header("06 / MATCH-STAT BENCHMARKS", "What a real game asks for",
               "Per full game, by position group, 2026. Match statistics only, not physical workload (no GPS). These are targets a training drill can be compared with."),
   layout_columns(col_widths = c(4, 8),
@@ -285,7 +286,8 @@ page_limits <- nav_panel("07 Straight talk", value = "limits",
 ui <- page_navbar(
   id = "tabs",
   title = span(style = "font-family:Oswald;letter-spacing:.08em",
-               span(class = "rt-brand-club", textOutput("brand", inline = TRUE)), " DEVELOPMENT TRACKER"),
+               span(class = "rt-brand-club", "AFL"), " CLUB INSIGHTS"),
+  window_title = "AFL Club Insights",
   theme = theme_app, header = tagList(app_style, uiOutput("club_css"),
                    div(class = "rt-club-bar",
                        tags$button(type = "button", class = "btn rt-print-btn", onclick = "window.print()",
@@ -333,6 +335,8 @@ server <- function(input, output, session) {
   output$brand <- renderText(short())
   output$club_css <- renderUI({
     a <- acc(); rgb <- paste(grDevices::col2rgb(a)[, 1], collapse = ",")
+    jc <- strsplit(colours$jersey[colours$team == club()], "|", fixed = TRUE)[[1]]
+    stops <- paste(sprintf("%s %.1f%% %.1f%%", jc, 100 * (seq_along(jc) - 1) / length(jc), 100 * seq_along(jc) / length(jc)), collapse = ", ")
     tags$style(HTML(sprintf(paste(
       ":root { --acc:%1$s; --on-acc:%2$s; --bad:%3$s; --bs-primary:%1$s; --bs-primary-rgb:%4$s; --bs-link-color:%1$s; --bs-link-hover-color:%1$s; }",
       "html body .navbar { --bs-navbar-active-color:%1$s; --bs-navbar-hover-color:%1$s; --bs-nav-link-hover-color:%1$s; }",
@@ -341,7 +345,8 @@ server <- function(input, output, session) {
       "html body .rt-club-pick .selectize-control .selectize-input, html body .rt-club-pick .selectize-control .selectize-input.focus, html body .rt-club-pick .selectize-control .selectize-input.dropdown-active { border-color:%1$s !important; box-shadow:none !important; }",
       "html body .selectize-dropdown .active, html body .selectize-dropdown .option.selected { background-color:%1$s !important; color:%2$s !important; }",
       ".selectize-input.focus, .form-control:focus, .form-select:focus { border-color:%1$s !important; box-shadow:0 0 0 .2rem rgba(%4$s,.35) !important; }"),
-      a, text_on(a), bad(), rgb)))
+      a, text_on(a), bad(), rgb),
+      sprintf(".rt-sash { background:linear-gradient(90deg, %s) !important; box-shadow:0 0 0 3px %s; opacity:1 !important; }", stops, a)))
   })
 
   # ---- Printable one-page club review (shown only when printing) ----
@@ -369,7 +374,7 @@ server <- function(input, output, session) {
       h2("Five seasons"),
       tab(c("Season", "Ladder", "W-L-D", "Percentage"),
           lapply(seq_len(nrow(fv)), function(i) list(fv$season[i], ordinal(fv$ladder[i]), sprintf("%d-%d-%d", fv$wins[i], fv$losses[i], fv$draws[i]), sprintf("%.1f%%", fv$percentage[i])))),
-      p(class = "src", "Source: official AFL match and player statistics via the fitzRoy R package. Home-and-away games only. Descriptive figures, not forecasts. Percentiles compare with every under-23 in the league with 5+ games. Made with the Tigers Development Tracker."))
+      p(class = "src", "Source: official AFL match and player statistics via the fitzRoy R package. Home-and-away games only. Descriptive figures, not forecasts. Percentiles compare with every under-23 in the league with 5+ games. Made with AFL Club Insights."))
   })
 
   # ---- Overview ----
