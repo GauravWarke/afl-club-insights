@@ -180,10 +180,13 @@ accessible_table <- function(d, caption) {
 }
 
 plot_card <- function(header, plot_id, height, data_id, data_label) {
-  card(full_screen = TRUE,
+  # Not "fill": the chart keeps its own height and the data table opens below it,
+  # instead of both being squeezed into one fixed-height box (they used to overlap).
+  card(full_screen = TRUE, fill = FALSE,
     card_header(header),
-    plotOutput(plot_id, height = height),
-    chart_data_details(data_id, data_label))
+    card_body(fillable = FALSE, class = "rt-chart-body",
+      plotOutput(plot_id, height = height, fill = FALSE),
+      chart_data_details(data_id, data_label)))
 }
 
 scope_bar <- function() {

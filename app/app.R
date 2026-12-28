@@ -80,7 +80,8 @@ gg_club <- function(surface = INK, line = "#2C2C2C") theme_minimal(base_size = 1
         panel.grid.major = element_line(colour = line),
         text = element_text(colour = "#F2F2F2"), axis.text = element_text(colour = "#E0E0E0", size = 12),
         axis.title = element_text(colour = "#F2F2F2", size = 12),
-        legend.position = "top", legend.title = element_blank(), legend.text = element_text(size = 14))
+        legend.position = "top", legend.title = element_blank(), legend.text = element_text(size = 14),
+        plot.margin = margin(10, 22, 10, 10))   # room so the last axis label is not cut off
 gg_theme <- gg_club()
 
 # ---- 3. Small building blocks -----------------------------------------------
@@ -303,12 +304,25 @@ app_style <- tags$style(HTML(paste0(
   .rt-nav-card-title { font-family:'Barlow Condensed'; font-size:1.45rem; line-height:1.05; text-transform:uppercase; font-weight:600; color:#fff; }
   .rt-nav-card-text { font-size:1rem; line-height:1.45; color:#F0F0F0; white-space:normal; }
   .rt-nav-card-open { font-family:'Barlow Condensed'; text-transform:uppercase; letter-spacing:.08em; color:var(--acc-text); font-weight:600; margin-top:.25rem; }
-  .rt-data { margin:0 1rem 1rem; border-top:1px solid var(--line); padding-top:.7rem; }
-  .rt-data summary { cursor:pointer; color:var(--acc-text); font-family:'Barlow Condensed'; font-size:1rem; letter-spacing:.04em; text-transform:uppercase; padding:.35rem 0; }
+  .rt-chart-body { display:flex; flex-direction:column; gap:.9rem; }
+  .rt-chart-body > .shiny-plot-output { flex:none; }
+  .rt-data { margin:0; border-top:1px solid var(--line); padding-top:.6rem; }
+  .rt-data summary { cursor:pointer; color:var(--acc-text); font-size:.95rem; font-weight:600; padding:.3rem 0; list-style:none; display:flex; align-items:baseline; gap:.5rem; }
+  .rt-data summary::-webkit-details-marker { display:none; }
+  .rt-data summary::before { content:'+'; display:inline-block; width:1rem; text-align:center; font-weight:700; }
+  .rt-data[open] summary::before { content:'\\2212'; }
   .rt-data summary:focus-visible { outline:2px solid var(--acc); outline-offset:3px; }
-  .rt-data-scroll { overflow-x:auto; max-height:28rem; overflow-y:auto; }
-  .rt-data-table { min-width:560px; }
-  .rt-data-table caption { text-align:left; }
+  .rt-data-scroll { overflow:auto; max-height:22rem; margin-top:.5rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); scrollbar-color:var(--line) transparent; scrollbar-width:thin; }
+  .rt-data-scroll::-webkit-scrollbar { width:8px; height:8px; } .rt-data-scroll::-webkit-scrollbar-thumb { background:var(--line); border-radius:4px; } .rt-data-scroll::-webkit-scrollbar-track { background:transparent; }
+  .rt-data-table { width:100%%; margin:0; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  .rt-data-table caption { caption-side:top; text-align:left; padding:.55rem .75rem; color:#E8E8E8; font-size:.88rem; }
+  .rt-data-table th { position:sticky; top:0; background:var(--surf); color:#fff; font-weight:600; text-align:left; padding:.45rem .75rem; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .rt-data-table td { padding:.35rem .75rem; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .rt-data-table tbody tr:last-child td { border-bottom:0; }
+  .rt-data-table th { text-transform:none; letter-spacing:0; font-size:.88rem; }
+  /* Wide tables scroll inside their own box on small screens instead of spilling out of the card */
+  .rt-panel, .card > .card-body { overflow-x:auto; }
+  .rt-panel > table, .card-body > table, .card-body > div > table { min-width:0; }
   .rt-correction-log td, .rt-correction-log th { vertical-align:top; }
   .rt-correction-log td:first-child { white-space:nowrap; }
   .card-header .shiny-text-output { color:inherit; }
@@ -332,6 +346,9 @@ app_style <- tags$style(HTML(paste0(
   .rt-club-bar { justify-content:stretch; flex-wrap:wrap; padding:.5rem 1rem .8rem; }
   .rt-print-btn, .rt-share-btn { order:3; width:100%%; margin:.4rem 0 0; }
   .rt-scope { padding:.55rem 1rem; }
+  .tab-content .tab-pane .bslib-sidebar-layout.bslib-sidebar-layout { display:flex !important; flex-direction:column; }
+  .bslib-sidebar-layout > .sidebar { order:-1; width:auto !important; border-right:0 !important; border-bottom:1px solid var(--line) !important; }
+  .bslib-sidebar-layout > .collapse-toggle { display:none !important; }
   .rt-club-bar .rt-club-pick { flex:1; width:auto; }
     .rt-sash { display:none; }
     .rt-title, .rt-point { max-width:100%%; }
@@ -364,10 +381,11 @@ page_team <- nav_panel("02 Team", value = "team",
     selectInput("compare_club", "Compare with", choices = NULL),
     selectInput("match_stat", "Stat, per game (team minus opponent)", choices = match_stat_choices),
     div()),
-  card(full_screen = TRUE, card_header(textOutput("match_compare_title", inline = TRUE)),
-       plotOutput("match_compare_plot", height = "400px"),
-       chart_data_details("match_compare_data", sprintf("%d rounds per club: team minus that day's opponent, not head-to-head", DATA_GAMES_PER_CLUB)),
-       div(class = "rt-note", style = "padding:0 1rem .8rem", uiOutput("match_compare_note"))),
+  card(full_screen = TRUE, fill = FALSE, card_header(textOutput("match_compare_title", inline = TRUE)),
+       card_body(fillable = FALSE, class = "rt-chart-body",
+         plotOutput("match_compare_plot", height = "400px", fill = FALSE),
+         div(class = "rt-note", uiOutput("match_compare_note")),
+         chart_data_details("match_compare_data", sprintf("%d rounds per club: team minus that day's opponent, not head-to-head", DATA_GAMES_PER_CLUB)))),
   br(),
   card(card_header(textOutput("h2h_title", inline = TRUE)), uiOutput("h2h_table")),
   br(),
@@ -397,7 +415,7 @@ page_players <- nav_panel("04 Players", value = "players",
   page_header("04 / PLAYERS", "Who is winning the ball",
               "The club's under-23s, per full game (adjusted for time on ground), as a percentile of every under-23 in the league with 5+ games."),
   layout_sidebar(
-    sidebar = sidebar(width = 280,
+    sidebar = sidebar(width = 280, open = "always",
       selectInput("player", "Player", choices = NULL),
       selectInput("metric", "Game-by-game stat",
                   choices = player_metric_choices),
