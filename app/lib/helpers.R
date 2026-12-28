@@ -190,10 +190,20 @@ plot_card <- function(header, plot_id, height, data_id, data_label) {
 }
 
 scope_bar <- function() {
-  item <- function(...) span(class = "rt-scope-item", ...)
+  # One quiet line a first-time reader can take in at a glance. The full scope and the
+  # data-check detail sit behind "About this data", one click away.
+  checks <- if (exists("data_info") && !is.null(data_info))
+    sprintf("%d of %d data checks passed", data_info$checks_passed, data_info$checks_total) else NULL
   div(class = "rt-scope", role = "region", `aria-label` = "Data scope",
-    item(tags$strong("Competition: "), DATA_COMPETITION),
-    item(tags$strong("Season: "), sprintf("%d home-and-away (rounds %d–%d)", DATA_SEASON, DATA_ROUND_MIN, DATA_ROUND_MAX)),
-    item(tags$strong("Scope: "), sprintf("%d clubs · %d unique matches · %d club-match rows · no finals", DATA_CLUBS, DATA_MATCHES, DATA_MATCH_ROWS)),
-    item(tags$strong("Data as of: "), DATA_AS_OF))
+    p(class = "rt-scope-line",
+      sprintf("%d %s season, home and away, rounds %d to %d. All %d clubs, %d matches.",
+              DATA_SEASON, DATA_COMPETITION, DATA_ROUND_MIN, DATA_ROUND_MAX, DATA_CLUBS, DATA_MATCHES)),
+    if (!is.null(checks)) span(class = "rt-scope-check", checks),
+    tags$details(class = "rt-scope-more",
+      tags$summary("About this data"),
+      tags$ul(
+        tags$li(sprintf("Each of the %d matches is counted once for each club, giving %d club-match rows. The two rows of a match are not independent.", DATA_MATCHES, DATA_MATCH_ROWS)),
+        tags$li("Home-and-away games only; finals are not included."),
+        tags$li(paste("Data as of:", DATA_AS_OF)),
+        tags$li("Source: official AFL match and player statistics via the fitzRoy R package. Corrections are listed on page 07."))))
 }
