@@ -20,6 +20,26 @@ colour_gap <- function(a, b) sqrt(sum((hex_rgb(a) - hex_rgb(b))^2))
 # Text colour to put on top of an accent fill (dark or white, whichever reads better)
 text_on <- function(fill) if (contrast(fill, BG_DARK) >= contrast(fill, "#FFFFFF")) BG_DARK else "#FFFFFF"
 
+# Text variant of a club colour. Graphics need 3:1; small text targets 4.5:1.
+mix_colour <- function(a, b, t) {
+  ca <- hex_rgb(a); cb <- hex_rgb(b)
+  mixed <- as.numeric(ca + (cb - ca) * t)
+  grDevices::rgb(mixed[1], mixed[2], mixed[3], maxColorValue = 1)
+}
+text_accent <- function(accent, surface, target = 4.5) {
+  surfaces <- unique(as.character(surface))
+  passes <- function(candidate) {
+    all(vapply(surfaces, function(s) contrast(candidate, s) >= target, logical(1)))
+  }
+  if (passes(accent)) return(accent)
+  end <- if (mean(vapply(surfaces, luminance, numeric(1))) > 0.5) "#000000" else "#FFFFFF"
+  for (t in seq(0.1, 1, by = 0.1)) {
+    candidate <- mix_colour(accent, end, t)
+    if (passes(candidate)) return(candidate)
+  }
+  end
+}
+
 # A club's accent, a jersey colour bright enough to see on the dark cards (contrast 3 or more)
 club_surface <- function(colours, club) {
   s <- colours$surface[colours$team == club]; if (length(s) && !is.na(s)) s else CARD_DARK
@@ -68,6 +88,40 @@ ordinal <- function(n) {
   paste0(n, ifelse(n %% 100 %in% 11:13, "th", c("th", "st", "nd", "rd", rep("th", 6))[n %% 10 + 1]))
 }
 
+# ---- Shareable views -----------------------------------------------------------
+# The URL carries the club, section and filter state. Values are encoded one at a
+# time so player names with spaces or punctuation survive a copied link.
+share_query <- function(params) {
+  if (!length(params)) return("")
+  keep <- vapply(params, function(x) {
+    length(x) == 1 && !is.na(x) && nzchar(as.character(x))
+  }, logical(1))
+  params <- params[keep]
+  if (!length(params)) return("")
+  paste(vapply(names(params), function(nm) {
+    paste0(nm, "=", URLencode(as.character(params[[nm]]), reserved = TRUE))
+  }, character(1)), collapse = "&")
+}
+
+shared_value <- function(value, allowed, default) {
+  if (length(value) == 1 && !is.na(value) && value %in% allowed) value else default
+}
+
+shared_number <- function(value, min, max, default) {
+  n <- suppressWarnings(as.numeric(value))
+  if (length(n) != 1 || is.na(n) || n < min || n > max) default else n
+}
+
+shared_range <- function(value, min, max, default = c(min, max)) {
+  if (length(value) != 1 || is.na(value)) return(default)
+  ok <- grepl("^[[:space:]]*[0-9]+[[:space:]]*-[[:space:]]*[0-9]+[[:space:]]*$", value)
+  if (!ok) return(default)
+  bits <- suppressWarnings(as.numeric(strsplit(value, "-", fixed = TRUE)[[1]]))
+  if (length(bits) != 2 || anyNA(bits)) return(default)
+  bits <- pmax(min, pmin(max, bits))
+  if (bits[1] > bits[2]) default else bits
+}
+
 # ---- Jersey pattern for the diagonal band ------------------------------------------
 # Plain words: draws the club's home jersey (stripes, hoops, sash, yoke, chevron, panels
 # or plain) with CSS gradients, using the jersey colours in order.
@@ -83,4 +137,60 @@ jersey_css <- function(pattern, cols) {
     chevron = sprintf("linear-gradient(150deg, %1$s 0 34%%, %2$s 34%% 44%%, %3$s 44%% 50%%, %1$s 50%%)", c1, c2, c3),
     panels  = sprintf("linear-gradient(90deg, %s 0 33%%, %s 33%% 66%%, %s 66%%)", c1, c2, c3),
     c1)
+}
+
+# ---- Shared user-interface pieces ----------------------------------------------
+# Overview cards are native buttons: keyboard users get the same section links.
+nav_card <- function(id, number, title, text) {
+  actionButton(id,
+    label = span(class = "rt-nav-card-body",
+      span(class = "tag", number),
+      span(class = "rt-nav-card-title", title),
+      span(class = "rt-nav-card-text", text),
+      span(class = "rt-nav-card-open", "Open section")),
+    class = "rt-card rt-nav-card",
+    `aria-label` = paste("Open", title))
+}
+
+# A native disclosure gives every chart a keyboard-reachable table alternative.
+chart_data_details <- function(output_id, label) {
+  tags$details(class = "rt-data",
+    tags$summary(paste("View data:", label)),
+    div(class = "rt-data-scroll", uiOutput(output_id)))
+}
+
+format_table_value <- function(x) {
+  if (is.numeric(x)) {
+    x <- ifelse(is.na(x), "—", format(round(x, 1), trim = TRUE, scientific = FALSE))
+  } else {
+    x <- ifelse(is.na(x), "—", as.character(x))
+  }
+  x
+}
+
+accessible_table <- function(d, caption) {
+  d <- as.data.frame(d, stringsAsFactors = FALSE)
+  if (!nrow(d) || !ncol(d)) return(p(class = "rt-note", "No rows are available for this selection."))
+  tags$table(class = "rt-table rt-data-table",
+    tags$caption(caption),
+    tags$thead(tags$tr(lapply(names(d), function(nm) tags$th(scope = "col", nm)))),
+    tags$tbody(lapply(seq_len(nrow(d)), function(i) {
+      tags$tr(lapply(d[i, , drop = TRUE], function(x) tags$td(format_table_value(x))))
+    })))
+}
+
+plot_card <- function(header, plot_id, height, data_id, data_label) {
+  card(full_screen = TRUE,
+    card_header(header),
+    plotOutput(plot_id, height = height),
+    chart_data_details(data_id, data_label))
+}
+
+scope_bar <- function() {
+  item <- function(...) span(class = "rt-scope-item", ...)
+  div(class = "rt-scope", role = "region", `aria-label` = "Data scope",
+    item(tags$strong("Competition: "), DATA_COMPETITION),
+    item(tags$strong("Season: "), sprintf("%d home-and-away (rounds %d–%d)", DATA_SEASON, DATA_ROUND_MIN, DATA_ROUND_MAX)),
+    item(tags$strong("Scope: "), sprintf("%d clubs · %d unique matches · %d club-match rows · no finals", DATA_CLUBS, DATA_MATCHES, DATA_MATCH_ROWS)),
+    item(tags$strong("Data as of: "), DATA_AS_OF))
 }
