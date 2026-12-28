@@ -1,0 +1,6 @@
+page,needs,why
+02 Team,team|opponent|round_number|contested_poss|inside50s|clearances|turnovers|tackles|pressure_acts,Team stats per match for each club (the page compares each club with its opponents)
+03 Quarters,team|opponent|round_number|score|opp_score|q1|q2|q3|q4,Quarter-by-quarter scores and the final score
+04 Players,player_name|team|round_number|tog_pct|age|contested_poss|pressure_acts|disposals,Player stats per match with time on ground and age (for the under-23 view)
+05 Five seasons,team|season|score|opp_score,Results across several seasons
+06 Benchmarks,player_name|team|position|tog_pct|disposals|tackles|pressure_acts|contested_poss,Player stats per match with a named position

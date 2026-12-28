@@ -18,9 +18,9 @@ Rules that still apply to every wave:
 
 | Wave | Was (business step) | Now (technical feature) | Size |
 |---|---|---|---|
-| 2 | Customer discovery and file checks | Bring-your-own-file import with a file checker | Medium |
+| 2 | Customer discovery and file checks | Bring-your-own-file import with a file checker **(built, on preview)** | Medium |
 | 3 | Paid three- or four-match review | Match review builder and exports | Medium |
-| 4 | Automation business case | Automated data refresh and quality report | Small–medium |
+| 4 | Automation business case | Automated data refresh and quality report **(live)** | Small–medium |
 | 5 | Private club workspace | Saved views and in-browser workspace | Medium |
 | 6 | League distribution | More competitions (AFLW, VFL) and league-wide views | Large |
 | 7 | Predictions lab | Model lab: tested against simple baselines | Large |

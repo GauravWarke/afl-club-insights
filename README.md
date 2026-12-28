@@ -52,3 +52,7 @@ Raw rows: `outputs/young_tracker_by_game_2026.csv` (filter player_name = Sam Cum
 - `python/05_young_player_tracker.py` now saves under-23s for every club (percentiles stay league-wide).
 - The app's Players and Five seasons pages follow the club picker. A **Print club review** button makes a one-page A4 summary (Save as PDF).
 - Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'`.
+
+
+### Wave 2: Check your own file (page 08)
+Load a CSV of match or player stats (or one of three made-up samples). The page matches its columns to the stats the app uses, labels each as supplied, partly supplied, not supplied or unusable (blanks are never zero), says which pages the file could support, and lists quarter totals that do not add up and matches missing the opponent's row. The file is read in the browser only. Logic: `app/lib/helpers.R` (`file_report()`); column names: `app/data/column_aliases.csv`; page needs: `app/data/page_needs.csv`; tests: `tests/testthat/test-wave2-file-check.R`.

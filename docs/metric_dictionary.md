@@ -85,3 +85,18 @@ Business meaning: the same questions (where are games lost, when, and what does 
 | Quarter totals | `data/clean/team_match.csv` | Q1 + Q2 + Q3 + Q4 = final score, every row | Yes | Quarter charts must add up to the result shown |
 | Mirrored rows | `club_matches_2026.csv` | The two rows of a match have margins that sum to 0 | Yes | Catches a score typed against the wrong club |
 | Missing values | All app files | Count of blank or NA cells by file and column | No (reported) | Missing is shown as missing, never as zero |
+
+## Wave 2: Check your own file (page 08)
+
+| Result | Source | Rule | Meaning for the reader |
+|---|---|---|---|
+| Column match | Your CSV's header row, `app/data/column_aliases.csv` | A column matches a stat when its name, lower-cased with spaces and symbols turned into `_`, is in that stat's alias list (e.g. `CP`, `contested`, `Contested Possessions` all mean contested possessions). First match wins. | You do not need to rename your columns to the app's names |
+| Supplied | Your CSV | Every cell has a value (and, for number stats, every value is a number) | Usable as it is |
+| Partly supplied | Your CSV | Some cells blank; count shown | Blanks stay missing and are never treated as 0 |
+| Not supplied | Your CSV | No matching column, or the column is empty | The stat is not in the file |
+| Unusable | Your CSV | A number stat has text in it (e.g. `n/a`); count shown | Fix those cells before using the column |
+| Page supported | `app/data/page_needs.csv` | Yes = every stat the page needs is Supplied; Partly = all present but some have blanks, or quarter totals or match pairs fail; No = a needed stat is missing or unusable | Which app pages this file could feed |
+| Quarter totals | Your CSV | Q1 + Q2 + Q3 + Q4 must equal the final score; failing rows listed by file row | Catches typing errors before any quarter chart is drawn |
+| Match pairs | Your CSV | Each team/opponent/round row needs the opponent's matching row | The Team page compares each club with its opponent, so it needs both rows |
+
+Privacy: the file is read by shinylive inside the visitor's browser. Nothing is uploaded or saved; it is gone when the page is closed or reloaded. The three sample files in `app/data/samples/` use made-up clubs and players.

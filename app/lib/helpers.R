@@ -207,3 +207,110 @@ scope_bar <- function() {
         tags$li(paste("Data as of:", DATA_AS_OF)),
         tags$li("Source: official AFL match and player statistics via the fitzRoy R package. Corrections are listed on page 07."))))
 }
+
+# ---- Wave 2: check a file you bring ------------------------------------------------
+# Plain words: read a CSV in the browser, match its column names to the fields the app
+# understands (using app/data/column_aliases.csv), then say for every column whether it
+# is supplied, partly supplied, not supplied or unusable, and which pages the file could
+# support. Nothing is uploaded anywhere: shinylive runs this inside the visitor's browser.
+
+clean_name <- function(x) gsub("[^a-z0-9]+", "_", tolower(trimws(x)))
+
+# Returns a named vector: app field -> the file's column that matches it (first match wins)
+map_columns <- function(file_cols, aliases) {
+  fc <- clean_name(file_cols)
+  out <- character(0)
+  for (i in seq_len(nrow(aliases))) {
+    al <- clean_name(strsplit(aliases$aliases[i], "|", fixed = TRUE)[[1]])
+    hit <- which(fc %in% al)
+    if (length(hit)) out[[aliases$field[i]]] <- file_cols[hit[1]]
+  }
+  out
+}
+
+is_blank <- function(x) is.na(x) | (is.character(x) & trimws(x) == "")
+
+# One row per app field: status and plain-language detail. Blank cells are "missing",
+# never zero; a number column with text in it is "unusable".
+column_status <- function(df, aliases) {
+  m <- map_columns(names(df), aliases)
+  do.call(rbind, lapply(seq_len(nrow(aliases)), function(i) {
+    f <- aliases$field[i]; type <- aliases$type[i]
+    out <- function(...) { r <- data.frame(...); r$label <- if ("label" %in% names(aliases)) aliases$label[i] else f; r }
+    if (!f %in% names(m)) return(out(field = f, file_column = "—", status = "Not supplied", detail = "No matching column"))
+    x <- df[[m[[f]]]]; blank <- is_blank(x); n <- length(x)
+    if (type == "number") {
+      num <- suppressWarnings(as.numeric(as.character(x)))
+      bad <- sum(!blank & is.na(num))
+      if (bad > 0) return(out(field = f, file_column = m[[f]], status = "Unusable",
+                                     detail = sprintf("%d of %d cells are not numbers", bad, n)))
+    }
+    if (all(blank)) out(field = f, file_column = m[[f]], status = "Not supplied", detail = "Column is empty")
+    else if (any(blank)) out(field = f, file_column = m[[f]], status = "Partly supplied",
+                                    detail = sprintf("%d of %d cells blank (shown as missing, not zero)", sum(blank), n))
+    else out(field = f, file_column = m[[f]], status = "Supplied", detail = sprintf("%d values", n))
+  }))
+}
+
+# One row per page: can this file support it? "Yes" only when every needed field is fully
+# supplied; "Partly" when all are present but some have blanks; otherwise "No" with what is missing.
+page_capability <- function(status, needs) {
+  do.call(rbind, lapply(seq_len(nrow(needs)), function(i) {
+    req <- strsplit(needs$needs[i], "|", fixed = TRUE)[[1]]
+    st <- status$status[match(req, status$field)]
+    lab <- function(x) if ("label" %in% names(status)) status$label[match(x, status$field)] else x
+    missing <- lab(req[st %in% c("Not supplied", "Unusable")])
+    partial <- lab(req[st == "Partly supplied"])
+    verdict <- if (length(missing)) "No" else if (length(partial)) "Partly" else "Yes"
+    detail <- if (length(missing)) paste("Missing or unusable:", paste(missing, collapse = ", "))
+              else if (length(partial)) paste("Has blanks in:", paste(partial, collapse = ", "))
+              else needs$why[i]
+    data.frame(page = needs$page[i], supported = verdict, detail = detail)
+  }))
+}
+
+# Rows where the four quarter scores do not add up to the final score
+quarter_mismatches <- function(df, aliases) {
+  m <- map_columns(names(df), aliases)
+  need <- c("q1", "q2", "q3", "q4", "score")
+  if (!all(need %in% names(m))) return(NULL)
+  v <- lapply(need, function(f) suppressWarnings(as.numeric(as.character(df[[m[[f]]]]))))
+  total <- v[[1]] + v[[2]] + v[[3]] + v[[4]]
+  bad <- which(!is.na(total) & !is.na(v[[5]]) & total != v[[5]])
+  if (!length(bad)) return(data.frame())
+  data.frame(row = bad + 1,   # +1: row 1 of the file is the header
+             team = if ("team" %in% names(m)) df[[m[["team"]]]][bad] else NA,
+             round = if ("round_number" %in% names(m)) df[[m[["round_number"]]]][bad] else NA,
+             quarters_add_to = total[bad], final_score = v[[5]][bad])
+}
+
+# Matches where only one club's row is in the file (the Team page needs both, because it
+# works out "club minus opponent")
+unpaired_matches <- function(df, aliases) {
+  m <- map_columns(names(df), aliases)
+  if (!all(c("team", "opponent", "round_number") %in% names(m))) return(NULL)
+  k <- paste(df[[m[["team"]]]], df[[m[["opponent"]]]], df[[m[["round_number"]]]])
+  rev <- paste(df[[m[["opponent"]]]], df[[m[["team"]]]], df[[m[["round_number"]]]])
+  bad <- which(!rev %in% k)
+  if (!length(bad)) return(data.frame())
+  data.frame(row = bad + 1, team = df[[m[["team"]]]][bad], opponent = df[[m[["opponent"]]]][bad],
+             round = df[[m[["round_number"]]]][bad])
+}
+
+# Everything the page shows, in one list, so the app and the tests use the same answer
+file_report <- function(df, aliases, needs) {
+  status <- column_status(df, aliases)
+  pages <- page_capability(status, needs)
+  qm <- quarter_mismatches(df, aliases)
+  um <- unpaired_matches(df, aliases)
+  if (!is.null(qm) && nrow(qm) && pages$supported[pages$page == "03 Quarters"] == "Yes") {
+    pages$supported[pages$page == "03 Quarters"] <- "Partly"
+    pages$detail[pages$page == "03 Quarters"] <- sprintf("Quarter scores do not add up on %d row(s); see below", nrow(qm))
+  }
+  if (!is.null(um) && nrow(um) && pages$supported[pages$page == "02 Team"] == "Yes") {
+    pages$supported[pages$page == "02 Team"] <- "Partly"
+    pages$detail[pages$page == "02 Team"] <- sprintf("%d row(s) have no matching row for the opponent; see below", nrow(um))
+  }
+  list(rows = nrow(df), cols = ncol(df), status = status, pages = pages,
+       quarters = qm, unpaired = um)
+}

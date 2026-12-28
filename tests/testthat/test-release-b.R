@@ -39,10 +39,10 @@ test_that("young players: every club present, league-wide percentiles, Richmond 
   expect_equal(as.integer(n[paste(young$team, young$player_id)]), as.integer(young$games))
 })
 
-test_that("tabs are numbered 01-07 with no gaps", {
+test_that("tabs are numbered 01-08 with no gaps", {
   src <- readLines("app.R")
   nums <- sort(as.integer(sub('.*nav_panel\\("(\\d+) .*', "\\1", grep('nav_panel\\("\\d+ ', src, value = TRUE))))
-  expect_equal(nums, 1:7)
+  expect_equal(nums, 1:8)
 })
 
 test_that("every club renders Players, Five seasons and the print review without stale data", {

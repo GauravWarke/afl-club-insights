@@ -1,0 +1,13 @@
+team,opponent,round,season,score,opp_score,q1,q2,q3,q4,disposals,contested_poss,clearances,inside50s,tackles,pressure_acts,turnovers
+Northvale,Riverton,1,2026,77,87,25,14,30,8,374,113,41,46,46,251,68
+Riverton,Northvale,1,2026,87,77,9,39,11,28,353,114,32,42,62,294,56
+Eastport,Westbrook,1,2026,69,74,12,19,8,30,317,128,38,44,62,255,73
+Westbrook,Eastport,1,2026,74,69,8,19,7,40,339,145,30,43,63,313,75
+Northvale,Eastport,2,2026,96,71,17,28,11,40,387,144,38,64,55,299,73
+Eastport,Northvale,2,2026,71,96,9,8,18,36,358,133,34,47,70,263,77
+Riverton,Westbrook,2,2026,92,118,20,10,24,38,377,114,28,56,58,261,79
+Westbrook,Riverton,2,2026,118,92,36,26,33,23,343,119,40,53,46,249,79
+Northvale,Westbrook,3,2026,118,89,40,25,26,27,334,140,27,41,68,279,75
+Westbrook,Northvale,3,2026,89,118,36,34,9,10,373,153,39,49,67,289,76
+Riverton,Eastport,3,2026,94,71,27,6,34,27,327,159,34,44,68,271,67
+Eastport,Riverton,3,2026,71,94,15,12,36,8,350,141,27,45,59,291,72
