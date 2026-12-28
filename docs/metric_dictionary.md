@@ -95,7 +95,7 @@ Business meaning: the same questions (where are games lost, when, and what does 
 | Partly supplied | Your CSV | Some cells blank; count shown | Blanks stay missing and are never treated as 0 |
 | Not supplied | Your CSV | No matching column, or the column is empty | The stat is not in the file |
 | Unusable | Your CSV | A number stat has text in it (e.g. `n/a`); count shown | Fix those cells before using the column |
-| Page supported | `app/data/page_needs.csv` | Yes = every stat the page needs is Supplied; Partly = all present but some have blanks, or quarter totals or match pairs fail; No = a needed stat is missing or unusable | Which app pages this file could feed |
+| Page tiles | `app/data/page_needs.csv` | Ready = every stat the page needs is Supplied; Needs a fix = all present but some have blanks, or quarter totals or match pairs fail; Missing data = a needed stat is missing or unusable | Which app pages this file could power; the headline counts Ready and Needs-a-fix pages |
 | Quarter totals | Your CSV | Q1 + Q2 + Q3 + Q4 must equal the final score; failing rows listed by file row | Catches typing errors before any quarter chart is drawn |
 | Match pairs | Your CSV | Each team/opponent/round row needs the opponent's matching row | The Team page compares each club with its opponent, so it needs both rows |
 

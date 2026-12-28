@@ -262,7 +262,7 @@ page_capability <- function(status, needs) {
     missing <- lab(req[st %in% c("Not supplied", "Unusable")])
     partial <- lab(req[st == "Partly supplied"])
     verdict <- if (length(missing)) "No" else if (length(partial)) "Partly" else "Yes"
-    detail <- if (length(missing)) paste("Missing or unusable:", paste(missing, collapse = ", "))
+    detail <- if (length(missing)) paste("Needs:", paste(missing, collapse = ", "))
               else if (length(partial)) paste("Has blanks in:", paste(partial, collapse = ", "))
               else needs$why[i]
     data.frame(page = needs$page[i], supported = verdict, detail = detail)

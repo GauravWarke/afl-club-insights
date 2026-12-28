@@ -54,9 +54,18 @@ test_that("the page renders a report for each sample and a clear message for a b
   testServer(server, {
     for (f in c("sample_matches_full.csv", "sample_matches_bad_quarters.csv", "sample_players_renamed.csv")) {
       session$setInputs(sample_file = f)
-      expect_match(output$file_summary$html, "rows")
-      expect_match(output$file_pages$html, 'scope="col"', fixed = TRUE)
+      expect_match(output$file_summary$html, "your file can", ignore.case = TRUE)
+      expect_equal(lengths(regmatches(output$file_pages$html, gregexpr("rt-file-tile ", output$file_pages$html))), 5)
+      expect_match(output$file_columns$html, 'scope="col"', fixed = TRUE)
     }
+    session$setInputs(sample_file = "sample_matches_bad_quarters.csv")
+    expect_match(output$file_problems$html, "Row 4")
+    expect_match(output$file_summary$html, "after a fix")
+    session$setInputs(sample_file = "sample_matches_full.csv")
+    expect_match(output$file_problems$html, "Nothing to fix")
+    for (f in character(0)) {
+    }
+    session$setInputs(sample_file = "")
     tmp <- tempfile(fileext = ".csv"); writeLines("only_a_header", tmp)
     session$setInputs(own_file = data.frame(name = "empty.csv", size = 14, type = "text/csv", datapath = tmp))
     expect_match(output$file_summary$html, "no data rows")

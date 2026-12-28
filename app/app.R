@@ -462,23 +462,56 @@ page_demands <- nav_panel("06 Benchmarks", value = "demands",
 # ---- 08 Check a file (Wave 2) ----
 aliases_tbl <- read.csv("data/column_aliases.csv", stringsAsFactors = FALSE)
 needs_tbl   <- read.csv("data/page_needs.csv", stringsAsFactors = FALSE)
-sample_files <- c("Full match file (made-up clubs)" = "sample_matches_full.csv",
-                  "Match file with quarter-score errors" = "sample_matches_bad_quarters.csv",
-                  "Player file with renamed columns and blanks" = "sample_players_renamed.csv")
+sample_label <- c("Made-up complete match file" = "sample_matches_full.csv",
+                  "Made-up match file with mistakes" = "sample_matches_bad_quarters.csv",
+                  "Made-up player file" = "sample_players_renamed.csv")
+# Styles for page 08, kept separate from app_style (R limits one sprintf text to 8,192 characters)
+file_style <- tags$style(HTML("
+  .rt-file-start { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:1rem; margin-bottom:1.5rem; }
+  .rt-file-drop { border:2px dashed var(--line); border-radius:10px; padding:1.2rem 1.4rem .6rem; background:var(--surf); }
+  .rt-file-drop:focus-within, .rt-file-drop:hover { border-color:var(--acc); }
+  .rt-file-drop .form-label, .rt-file-drop label { font-family:'Barlow Condensed'; font-size:1.3rem; font-weight:600; color:#fff; }
+  .rt-file-private { font-size:.92rem; color:#E6E6E6; margin:.2rem 0 .4rem; }
+  .rt-file-samples { border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; }
+  .rt-file-samples-title { margin:0 0 .4rem; color:#fff; font-weight:600; }
+  .rt-file-empty { border:1px solid var(--line); border-radius:10px; padding:1.5rem; color:#E6E6E6; text-align:center; }
+  .rt-file-verdict { border-left:6px solid var(--line); background:var(--surf); border-radius:0 10px 10px 0; padding:1rem 1.3rem; margin-bottom:1rem; }
+  .rt-file-verdict h2 { font-family:'Barlow Condensed'; font-size:2rem; margin:0 0 .25rem; color:#fff; }
+  .rt-file-verdict p { margin:0; color:#E6E6E6; }
+  .rt-file-verdict.rt-ok { border-left-color:#3DDC84; } .rt-file-verdict.rt-warn { border-left-color:#FFC247; } .rt-file-verdict.rt-bad { border-left-color:#FF6B6B; }
+  .rt-file-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:.8rem; margin-bottom:1.5rem; }
+  .rt-file-tile { background:var(--surf); border:1px solid var(--line); border-top:4px solid var(--line); border-radius:8px; padding:.85rem 1rem; }
+  .rt-file-tile.rt-ok { border-top-color:#3DDC84; } .rt-file-tile.rt-warn { border-top-color:#FFC247; } .rt-file-tile.rt-bad { border-top-color:#FF6B6B; opacity:.92; }
+  .rt-file-tile-top { display:flex; align-items:center; gap:.45rem; font-size:.9rem; font-weight:600; color:#fff; }
+  .rt-file-icon { display:inline-grid; place-items:center; width:1.4rem; height:1.4rem; border-radius:50%; font-weight:700; color:#111; }
+  .rt-ok .rt-file-icon { background:#3DDC84; } .rt-warn .rt-file-icon { background:#FFC247; } .rt-bad .rt-file-icon { background:#FF8A8A; }
+  .rt-file-tile-page { font-family:'Barlow Condensed'; font-size:1.35rem; font-weight:600; color:#fff; margin:.35rem 0 .2rem; }
+  .rt-file-tile-why { font-size:.9rem; line-height:1.4; color:#E6E6E6; margin:0; }
+  .rt-file-section { background:var(--surf); border:1px solid var(--line); border-radius:10px; padding:1rem 1.3rem; margin-bottom:1rem; }
+  .rt-file-section h3 { font-family:'Barlow Condensed'; font-size:1.45rem; margin:0 0 .5rem; color:#fff; }
+  .rt-file-fixes { margin:0 0 .5rem; padding-left:1.3rem; } .rt-file-fixes li { margin:.3rem 0; line-height:1.45; }
+  .rt-file-more summary { cursor:pointer; font-weight:600; color:var(--acc-text); }
+  .rt-file-more[open] summary { margin-bottom:.7rem; }
+  .rt-file-missing { margin:.7rem 0 0; font-size:.92rem; color:#E6E6E6; }
+  @media (max-width: 768px) { .rt-file-start { grid-template-columns:1fr; } .rt-file-verdict h2 { font-size:1.6rem; } }
+"))
+
 page_file <- nav_panel("08 Your file", value = "file",
   page_header("08", "Check your own file",
-              "Load a CSV of match or player stats. The checker matches its columns to the stats this app uses and tells you which pages the file could support."),
-  layout_columns(col_widths = c(5, 7),
-    card(fill = FALSE, card_header("Your file"),
-      card_body(fillable = FALSE,
-        fileInput("own_file", "Choose a CSV file", accept = c(".csv", "text/csv"), buttonLabel = "Browse", placeholder = "No file chosen"),
-        p(class = "rt-note", "Your file is read inside your browser. It is not uploaded or saved anywhere, and it is gone when you close or reload the page."),
-        selectInput("sample_file", "Or try a made-up sample", choices = c("None" = "", sample_files)))),
-    card(fill = FALSE, card_header("What this file can support"),
-      card_body(fillable = FALSE, uiOutput("file_summary"), uiOutput("file_pages")))),
-  card(fill = FALSE, card_header("Column by column"),
-    card_body(fillable = FALSE, uiOutput("file_columns"))),
-  uiOutput("file_problems"))
+              "See which pages of this app your match or player stats could power, and what to fix first."),
+  div(class = "rt-file-start",
+    div(class = "rt-file-drop",
+      fileInput("own_file", "Choose a CSV file", accept = c(".csv", "text/csv"), buttonLabel = "Choose file", placeholder = "No file chosen", width = "100%"),
+      p(class = "rt-file-private", "Stays on your device: the file is read in your browser, never uploaded or saved, and is gone when you close the page.")),
+    div(class = "rt-file-samples",
+      p(class = "rt-file-samples-title", "No file to hand? Try a made-up one:"),
+      radioButtons("sample_file", label = NULL, selected = "",
+                   choiceNames = c("None", "A complete match file", "A match file with mistakes", "A player file with different column names"),
+                   choiceValues = c("", "sample_matches_full.csv", "sample_matches_bad_quarters.csv", "sample_players_renamed.csv")))),
+  uiOutput("file_summary"),
+  uiOutput("file_pages"),
+  uiOutput("file_problems"),
+  uiOutput("file_columns"))
 
 page_limits <- nav_panel("07 Straight talk", value = "limits",
   page_header("07 / LIMITS", "What this can't tell you",
@@ -517,7 +550,7 @@ ui <- page_navbar(
   title = span(style = "font-family:'Barlow Condensed';letter-spacing:.08em",
                span(class = "rt-brand-club", "AFL"), " CLUB INSIGHTS"),
   window_title = "AFL Club Insights",
-  theme = theme_app, header = tagList(app_style, uiOutput("club_css"),
+  theme = theme_app, header = tagList(app_style, file_style, uiOutput("club_css"),
                    div(class = "rt-club-bar",
                        tags$button(type = "button", class = "btn rt-print-btn", onclick = "window.print()",
                                    `aria-label` = "Print or save this club's one-page review as PDF", "Print club review"),
@@ -720,47 +753,76 @@ server <- function(input, output, session) {
       d <- tryCatch(read.csv(input$own_file$datapath, check.names = FALSE, colClasses = "character", na.strings = c("", "NA")),
                     error = function(e) structure(list(msg = conditionMessage(e)), class = "read_error"))
       list(name = input$own_file$name, data = d)
-    } else if (isTruthy(input$sample_file)) {
-      list(name = input$sample_file, data = read.csv(file.path("data/samples", input$sample_file), check.names = FALSE,
-                                                     colClasses = "character", na.strings = c("", "NA")))
     } else NULL
   })
-  own_report <- reactive({
-    od <- own_data(); req(od)
+  # Uploading a file clears any sample choice, so the page shows one file at a time
+  observeEvent(input$own_file, updateRadioButtons(session, "sample_file", selected = ""))
+  own_data_now <- reactive({
+    if (isTruthy(input$sample_file)) list(name = names(sample_label)[sample_label == input$sample_file],
+                                          data = read.csv(file.path("data/samples", input$sample_file), check.names = FALSE,
+                                                          colClasses = "character", na.strings = c("", "NA")))
+    else own_data()
+  })
+  report_now <- reactive({
+    od <- own_data_now(); req(od)
     if (inherits(od$data, "read_error") || !is.data.frame(od$data) || !nrow(od$data)) return(NULL)
     file_report(od$data, aliases_tbl, needs_tbl)
   })
   output$file_summary <- renderUI({
-    od <- own_data()
-    if (is.null(od)) return(p(class = "rt-note", "Choose a file or a sample to see the results here."))
-    if (inherits(od$data, "read_error")) return(p(class = "rt-note", sprintf("This file could not be read as a CSV (%s). Save it as CSV (comma separated) and try again.", od$data$msg)))
-    r <- own_report()
-    if (is.null(r)) return(p(class = "rt-note", "The file has no data rows. Check that the first row holds column names and the rows below hold the data."))
-    matched <- sum(r$status$status != "Not supplied")
-    p(sprintf("%s: %d rows, %d columns. %d of the %d stats this app uses were found.", od$name, r$rows, r$cols, matched, nrow(r$status)))
+    od <- own_data_now()
+    if (is.null(od)) return(div(class = "rt-file-empty", p("Choose a file, or try one of the made-up files, and the results appear here.")))
+    if (inherits(od$data, "read_error")) return(div(class = "rt-file-verdict rt-bad", h2("This file could not be read"),
+      p(sprintf("Save it as CSV (comma separated) and try again. Details: %s", od$data$msg))))
+    r <- report_now()
+    if (is.null(r)) return(div(class = "rt-file-verdict rt-bad", h2("This file has no data rows"),
+      p("Check that the first row holds the column names and the rows below hold the data.")))
+    ready <- sum(r$pages$supported == "Yes"); fixable <- sum(r$pages$supported == "Partly"); n <- nrow(r$pages)
+    head <- if (ready == n) sprintf("Your file can power all %d pages", n)
+            else if (ready + fixable == 0) "Your file can't power any page yet"
+            else if (ready == 0) sprintf("Fix %s and your file can power %d of %d pages", if (fixable == 1) "one thing" else "a few things", fixable, n)
+            else sprintf("Your file can power %d of %d pages%s", ready, n, if (fixable) sprintf(", and %d more after a fix", fixable) else "")
+    found <- sum(r$status$status != "Not supplied")
+    div(class = paste("rt-file-verdict", if (ready + fixable == 0) "rt-bad" else if (fixable) "rt-warn" else "rt-ok"),
+        h2(head), p(sprintf("%s: %d rows and %d columns. %d of the %d stats this app uses were found.", od$name, r$rows, r$cols, found, nrow(r$status))))
   })
   output$file_pages <- renderUI({
-    r <- own_report(); req(r)
-    div(class = "rt-wrap", accessible_table(setNames(r$pages, c("Page", "Supported", "Why")), "Pages this file could support. Yes = every stat the page needs is present with no blanks."))
-  })
-  output$file_columns <- renderUI({
-    r <- own_report(); req(r)
-    st <- r$status[order(match(r$status$status, c("Unusable", "Partly supplied", "Supplied", "Not supplied"))), ]
-    st <- st[, c("label", "file_column", "status", "detail")]
-    div(class = "rt-wrap", accessible_table(setNames(st, c("Stat", "Your column", "Status", "Detail")),
-                     "Each stat the app uses, the column in your file that matched it, and whether it is usable. Blank cells are counted as missing, never as zero."))
+    r <- report_now(); req(r)
+    state <- c(Yes = "Ready", Partly = "Needs a fix", No = "Missing data")
+    cls <- c(Yes = "rt-ok", Partly = "rt-warn", No = "rt-bad")
+    icon <- c(Yes = "\u2713", Partly = "!", No = "\u2715")
+    div(class = "rt-file-tiles", role = "list", `aria-label` = "Pages this file could power",
+      lapply(seq_len(nrow(r$pages)), function(i) {
+        v <- r$pages$supported[i]
+        div(class = paste("rt-file-tile", cls[[v]]), role = "listitem",
+            div(class = "rt-file-tile-top", span(class = "rt-file-icon", `aria-hidden` = "true", icon[[v]]), span(class = "rt-file-state", state[[v]])),
+            div(class = "rt-file-tile-page", r$pages$page[i]),
+            p(class = "rt-file-tile-why", r$pages$detail[i]))
+      }))
   })
   output$file_problems <- renderUI({
-    r <- own_report(); req(r)
-    parts <- list()
-    if (!is.null(r$quarters) && nrow(r$quarters))
-      parts[[length(parts) + 1]] <- card(fill = FALSE, card_header("Quarter scores that do not add up"), card_body(fillable = FALSE,
-        accessible_table(setNames(r$quarters, c("File row", "Team", "Round", "Quarters add to", "Final score")), "Rows where Q1 + Q2 + Q3 + Q4 is not the final score.")))
-    if (!is.null(r$unpaired) && nrow(r$unpaired))
-      parts[[length(parts) + 1]] <- card(fill = FALSE, card_header("Matches with only one club's row"), card_body(fillable = FALSE,
-        accessible_table(setNames(r$unpaired, c("File row", "Team", "Opponent", "Round")), "The Team page compares each club with its opponent, so both rows of a match are needed.")))
-    if (!length(parts)) return(NULL)
-    tagList(br(), parts)
+    r <- report_now(); req(r)
+    items <- list()
+    if (!is.null(r$quarters) && nrow(r$quarters)) for (k in seq_len(nrow(r$quarters))) { q <- r$quarters[k, ]
+      items[[length(items) + 1]] <- tags$li(sprintf("Row %d (%s, round %s): the quarters add up to %g, but the final score is %g.", q$row, q$team, q$round, q$quarters_add_to, q$final_score)) }
+    if (!is.null(r$unpaired) && nrow(r$unpaired)) for (k in seq_len(nrow(r$unpaired))) { u <- r$unpaired[k, ]
+      items[[length(items) + 1]] <- tags$li(sprintf("Row %d: %s v %s in round %s has no row for %s. Add it so the Team page can compare the two clubs.", u$row, u$team, u$opponent, u$round, u$opponent)) }
+    un <- r$status[r$status$status == "Unusable", ]
+    for (k in seq_len(nrow(un))) items[[length(items) + 1]] <- tags$li(sprintf("%s (column \u201c%s\u201d): %s. Replace them with numbers or leave them blank.", un$label[k], un$file_column[k], un$detail[k]))
+    pt <- r$status[r$status$status == "Partly supplied", ]
+    for (k in seq_len(nrow(pt))) items[[length(items) + 1]] <- tags$li(sprintf("%s (column \u201c%s\u201d): %s. Fill them in if you can.", pt$label[k], pt$file_column[k], sub(" \\(shown as missing, not zero\\)", "", pt$detail[k])))
+    if (!length(items)) return(div(class = "rt-file-section", h3("Nothing to fix"), p("Every stat that was found is complete, the quarter scores add up and every match has both clubs.")))
+    div(class = "rt-file-section", h3(sprintf("Fix %s first", if (length(items) == 1) "this" else sprintf("these %d things", length(items)))),
+        tags$ol(class = "rt-file-fixes", items),
+        if (nrow(pt)) p(class = "rt-note", "Blank cells are shown as missing, never counted as zero."))
+  })
+  output$file_columns <- renderUI({
+    r <- report_now(); req(r)
+    st <- r$status; got <- st[st$status != "Not supplied", ]; miss <- st$label[st$status == "Not supplied"]
+    tags$details(class = "rt-file-section rt-file-more",
+      tags$summary(sprintf("How your columns were read (%d matched, %d not in your file)", nrow(got), length(miss))),
+      div(class = "rt-wrap", accessible_table(setNames(got[, c("file_column", "label", "status", "detail")], c("Your column", "Read as", "Status", "Detail")),
+          "Columns in your file that matched a stat this app uses.")),
+      if (length(miss)) p(class = "rt-file-missing", tags$strong("Not in your file: "), paste(miss, collapse = ", ")))
   })
 
   # ---- Overview ----
