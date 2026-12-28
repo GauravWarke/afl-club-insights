@@ -74,3 +74,14 @@ Business meaning: the same questions (where are games lost, when, and what does 
 | Percentage (by season) | Same | Points for ÷ points against × 100 | % (100 = scored as much as conceded) | Same club | Over 100 = outscored opponents across the season |
 | Average points for / against | Same | Total points ÷ games | Points a game | Same club | Attack and defence trend over five seasons |
 | Under-23 percentile (any club) | Official AFL player stats via fitzRoy, `python/05_young_player_tracker.py` | Rank of per-full-game value among all 194 league under-23s with 5+ games × 100 | 0–100 (50 = league middle) | Whole league, not just the club, so a number means the same for every club | How a young player compares with his age group across the AFL |
+
+## Wave 4: data quality checks (`R/11_data_quality.R`)
+
+| Check | Source | Rule | Blocks the refresh? | Why it matters |
+|---|---|---|---|---|
+| Games per club | `app/data/club_matches_2026.csv` | Every club has the same number of home-and-away games (23 in 2026) | Yes | Uneven counts mean a missing or duplicated match, so every average would be off |
+| Rows vs matches | Same | Club-match rows = 2 × unique matches (414 = 2 × 207) | Yes | Each match is seen from both clubs; rows are not independent matches |
+| Duplicates | Same | No club appears twice in one round | Yes | A duplicate double-counts a game |
+| Quarter totals | `data/clean/team_match.csv` | Q1 + Q2 + Q3 + Q4 = final score, every row | Yes | Quarter charts must add up to the result shown |
+| Mirrored rows | `club_matches_2026.csv` | The two rows of a match have margins that sum to 0 | Yes | Catches a score typed against the wrong club |
+| Missing values | All app files | Count of blank or NA cells by file and column | No (reported) | Missing is shown as missing, never as zero |

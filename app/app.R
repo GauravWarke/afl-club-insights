@@ -56,7 +56,12 @@ DATA_ROUND_MIN <- min(club_matches$round_number)
 DATA_ROUND_MAX <- max(club_matches$round_number)
 DATA_GAMES_PER_CLUB <- as.integer(max(table(club_matches$team)))
 DATA_U23_PLAYERS <- nrow(young)
-DATA_AS_OF <- "Bundled CSV snapshot, not a live feed; exact match dates are not supplied."
+# Written by R/11_data_quality.R on each refresh, so the label is never typed by hand
+data_info <- if (file.exists("data/data_info.csv")) read.csv("data/data_info.csv") else NULL
+DATA_AS_OF <- if (!is.null(data_info)) {
+  sprintf("Snapshot checked on %s (%d of %d data checks passed), not a live feed; exact match dates are not supplied.",
+          format(as.Date(data_info$checked_on), "%d %b %Y"), data_info$checks_passed, data_info$checks_total)
+} else "Bundled CSV snapshot, not a live feed; exact match dates are not supplied."
 
 # ---- 2. Fixed colours and theme --------------------------------------------
 BLK <- "#0E0E0E"; INK <- "#1A1A1A"; MUTE <- "#B0B0B0"; PAPER <- "#F4F2EC"; WHITE <- "#FFFFFF"

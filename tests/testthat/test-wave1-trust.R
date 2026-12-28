@@ -162,3 +162,13 @@ test_that("an empty player selection is safe and computed labels stay current", 
     expect_match(trend_alt(), "A data table follows", fixed = TRUE)
   })
 })
+
+test_that("Wave 4: data quality record exists, passed, and matches the data", {
+  info <- read.csv("data/data_info.csv")
+  cm <- read.csv("data/club_matches_2026.csv")
+  expect_equal(info$checks_passed, info$checks_total)
+  expect_equal(info$unique_matches, length(unique(cm$match_id)))
+  expect_equal(info$club_match_rows, nrow(cm))
+  expect_equal(c(info$round_min, info$round_max), range(cm$round_number))
+  expect_true(any(grepl("data_info.csv", src, fixed = TRUE)))
+})

@@ -8,6 +8,9 @@
 **When to use it:** end-of-season review, and as a template that could run weekly in season.
 **Stack:** R (data export, team analysis, Shiny dashboard), Python (cleaning, player tracker, PDF).
 
+## Refresh everything with one command
+`Rscript R/00_run_all.R` runs every step below in order, stops at the first failure, logs each step's time to `outputs/run_log.csv`, and finishes with a data quality check (`R/11_data_quality.R` → `outputs/data_quality.md`). Add `--no-download` to reuse data already downloaded. The app's "Data as of" label comes from `app/data/data_info.csv`, written by that check, so it is never typed by hand. If a blocking check fails (uneven games per club, duplicate rows, quarter scores that do not add up, matches whose two rows do not mirror), the refresh stops and the app data is not marked as checked.
+
 ## Run order (from this folder)
 1. `R/01_export_richmond_simple.R` - downloads the data (AFL website first, AFL Tables as backup).
 2. `python/02_clean_and_audit.py` - checks the data, builds clean tables, writes `outputs/audit_summary.md`.
