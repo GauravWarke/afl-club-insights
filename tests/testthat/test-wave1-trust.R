@@ -143,7 +143,7 @@ test_that("standalone tables have captions first and scoped column headers", {
     expect_match(printed, "Data as of:", fixed = TRUE)
     expect_match(printed, "207 unique matches (414 club-match rows)", fixed = TRUE)
     expect_match(printed, "rounds 0–24", fixed = TRUE)
-    expect_match(printed, "07 Straight talk", fixed = TRUE)
+    expect_match(printed, "09 Straight talk", fixed = TRUE)
     expect_gte(lengths(regmatches(printed, gregexpr('scope="col"', printed, fixed = TRUE))), 15)
   })
 })

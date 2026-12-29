@@ -205,7 +205,7 @@ scope_bar <- function() {
         tags$li(sprintf("Each of the %d matches is counted once for each club, giving %d club-match rows. The two rows of a match are not independent.", DATA_MATCHES, DATA_MATCH_ROWS)),
         tags$li("Home-and-away games only; finals are not included."),
         tags$li(paste("Data as of:", DATA_AS_OF)),
-        tags$li("Source: official AFL match and player statistics via the fitzRoy R package. Corrections are listed on page 07."))))
+        tags$li("Source: official AFL match and player statistics via the fitzRoy R package. Corrections are listed on page 09 (Straight talk)."))))
 }
 
 # ---- Wave 2: check a file you bring ------------------------------------------------
@@ -303,13 +303,13 @@ file_report <- function(df, aliases, needs) {
   pages <- page_capability(status, needs)
   qm <- quarter_mismatches(df, aliases)
   um <- unpaired_matches(df, aliases)
-  if (!is.null(qm) && nrow(qm) && pages$supported[pages$page == "03 Quarters"] == "Yes") {
-    pages$supported[pages$page == "03 Quarters"] <- "Partly"
-    pages$detail[pages$page == "03 Quarters"] <- sprintf("Quarter scores do not add up on %d row(s); see below", nrow(qm))
+  if (!is.null(qm) && nrow(qm) && pages$supported[pages$page == "05 Quarters"] == "Yes") {
+    pages$supported[pages$page == "05 Quarters"] <- "Partly"
+    pages$detail[pages$page == "05 Quarters"] <- sprintf("Quarter scores do not add up on %d row(s); see below", nrow(qm))
   }
-  if (!is.null(um) && nrow(um) && pages$supported[pages$page == "02 Team"] == "Yes") {
-    pages$supported[pages$page == "02 Team"] <- "Partly"
-    pages$detail[pages$page == "02 Team"] <- sprintf("%d row(s) have no matching row for the opponent; see below", nrow(um))
+  if (!is.null(um) && nrow(um) && pages$supported[pages$page == "04 Team"] == "Yes") {
+    pages$supported[pages$page == "04 Team"] <- "Partly"
+    pages$detail[pages$page == "04 Team"] <- sprintf("%d row(s) have no matching row for the opponent; see below", nrow(um))
   }
   list(rows = nrow(df), cols = ncol(df), status = status, pages = pages,
        quarters = qm, unpaired = um)

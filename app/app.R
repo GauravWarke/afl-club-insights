@@ -384,7 +384,7 @@ page_overview <- nav_panel("01 Overview", value = "overview",
                     "Each club's under-23s against every young player in the league."))
 )
 
-page_team <- nav_panel("02 Team", value = "team",
+page_team <- nav_panel("04 Team", value = "team",
   uiOutput("team_header"),
   div(class = "rt-panel", uiOutput("team_rows")),
   br(),
@@ -405,7 +405,7 @@ page_team <- nav_panel("02 Team", value = "team",
                   model$estimate[model$term == "inside50s_diff"], model$estimate[model$term == "turnovers_diff"]))
 )
 
-page_quarters <- nav_panel("03 Quarters", value = "quarters",
+page_quarters <- nav_panel("05 Quarters", value = "quarters",
   uiOutput("quarters_header"),
   layout_columns(col_widths = c(6, 6),
     sliderInput("blowout", "Call a loss 'heavy' when it is by this many points or more", min = 20, max = 80, value = 40, step = 5, width = "100%"),
@@ -417,13 +417,13 @@ page_quarters <- nav_panel("03 Quarters", value = "quarters",
     plot_card("Match by match", "margin_plot", "420px", "margin_data", "selected rounds: each game's final margin and result")),
   br(),
   layout_columns(col_widths = c(4, 8),
-    div(class = "rt-note", HTML("Average margin in each quarter across the whole 2026 home-and-away season, for both clubs. Above zero = won that quarter on average.<br><br><b style='color:#fff'>Scope:</b> this chart uses the full season, so the sliders above do not change it. Pick the second club on page 02.")),
+    div(class = "rt-note", HTML("Average margin in each quarter across the whole 2026 home-and-away season, for both clubs. Above zero = won that quarter on average.<br><br><b style='color:#fff'>Scope:</b> this chart uses the full season, so the sliders above do not change it. Pick the second club on page 04 (Team).")),
     plot_card(textOutput("quarter_compare_title", inline = TRUE),
           "quarter_compare_plot", "360px", "quarter_compare_data", sprintf("full season: %d games per club, average quarter margins", DATA_GAMES_PER_CLUB)))
 )
 
-page_players <- nav_panel("04 Players", value = "players",
-  page_header("04 / PLAYERS", "Who is winning the ball",
+page_players <- nav_panel("06 Players", value = "players",
+  page_header("06 / PLAYERS", "Who is winning the ball",
               "The club's under-23s, per full game (adjusted for time on ground), as a percentile of every under-23 in the league with 5+ games."),
   layout_sidebar(
     sidebar = sidebar(width = 280, open = "always",
@@ -438,7 +438,7 @@ page_players <- nav_panel("04 Players", value = "players",
       plot_card("Game by game · dashed line = his season average", "trend_plot", "520px", "trend_data", "selected player: per-full-game values by game number, not date")))
 )
 
-page_history <- nav_panel("05 Five seasons", value = "history",
+page_history <- nav_panel("07 Five seasons", value = "history",
   uiOutput("history_header"),
   sliderInput("seasons", "Seasons", min = min(five$season), max = max(five$season), value = range(five$season), step = 1, sep = "", width = "50%"),
   layout_columns(col_widths = c(7, 5),
@@ -446,8 +446,8 @@ page_history <- nav_panel("05 Five seasons", value = "history",
     card(card_header("Record by season"), uiOutput("five_table")))
 )
 
-page_demands <- nav_panel("06 Benchmarks", value = "demands",
-  page_header("06 / MATCH-STAT BENCHMARKS", "What a real game asks for",
+page_demands <- nav_panel("08 Benchmarks", value = "demands",
+  page_header("08 / MATCH-STAT BENCHMARKS", "What a real game asks for",
               "Per full game, by position group, 2026. Match statistics only, not physical workload (no GPS). These are targets a training drill can be compared with."),
   layout_columns(col_widths = c(4, 8),
     div(
@@ -465,7 +465,7 @@ needs_tbl   <- read.csv("data/page_needs.csv", stringsAsFactors = FALSE)
 sample_label <- c("Made-up complete match file" = "sample_matches_full.csv",
                   "Made-up match file with mistakes" = "sample_matches_bad_quarters.csv",
                   "Made-up player file" = "sample_players_renamed.csv")
-# ---- 09 Match review (Wave 3) ----
+# ---- Match review page (Wave 3) ----
 review_style <- tags$style(HTML("
   .rt-rev-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:end; margin-bottom:1rem; }
   .rt-rev-actions { display:flex; gap:.6rem; flex-wrap:wrap; padding-bottom:1rem; }
@@ -500,8 +500,8 @@ review_style <- tags$style(HTML("
   }
   @media (max-width: 768px) { .rt-rev-controls { grid-template-columns:1fr; } .rt-rev-grid { grid-template-columns:1fr; } }
 "))
-page_review <- nav_panel("09 Match review", value = "review",
-  page_header("09", "Review chosen matches",
+page_review <- nav_panel("02 Match review", value = "review",
+  page_header("02", "Review chosen matches",
               "Pick up to four matches. For each one: the quarters, the stats that were better or worse than this club's usual, and the numbers behind them."),
   div(class = "rt-rev-controls",
     selectizeInput("review_matches", "Matches to review (up to 4)", choices = NULL, multiple = TRUE, width = "100%",
@@ -513,7 +513,7 @@ page_review <- nav_panel("09 Match review", value = "review",
   uiOutput("review_summary"),
   uiOutput("review_cards"))
 
-# Styles for page 08, kept separate from app_style (R limits one sprintf text to 8,192 characters)
+# Styles for the Your file page, kept separate from app_style (R limits one sprintf text to 8,192 characters)
 file_style <- tags$style(HTML("
   .rt-file-start { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:1rem; margin-bottom:1.5rem; }
   .rt-file-drop { border:2px dashed var(--line); border-radius:10px; padding:1.2rem 1.4rem .6rem; background:var(--surf); }
@@ -544,8 +544,8 @@ file_style <- tags$style(HTML("
   @media (max-width: 768px) { .rt-file-start { grid-template-columns:1fr; } .rt-file-verdict h2 { font-size:1.6rem; } }
 "))
 
-page_file <- nav_panel("08 Your file", value = "file",
-  page_header("08", "Check your own file",
+page_file <- nav_panel("03 Your file", value = "file",
+  page_header("03", "Check your own file",
               "See which pages of this app your match or player stats could power, and what to fix first."),
   div(class = "rt-file-start",
     div(class = "rt-file-drop",
@@ -561,8 +561,8 @@ page_file <- nav_panel("08 Your file", value = "file",
   uiOutput("file_problems"),
   uiOutput("file_columns"))
 
-page_limits <- nav_panel("07 Straight talk", value = "limits",
-  page_header("07 / LIMITS", "What this can't tell you",
+page_limits <- nav_panel("09 Straight talk", value = "limits",
+  page_header("09 / LIMITS", "What this can't tell you",
               "Public data only. These are questions to check with vision, not answers."),
   layout_columns(col_widths = c(6, 6),
     div(class = "rt-card", h4("Limits"), tags$ul(
@@ -612,7 +612,7 @@ ui <- page_navbar(
                    scope_bar(), app_js),
   footer = tagList(uiOutput("print_review"), uiOutput("print_matches")),
   fillable = FALSE,
-  page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits, page_file, page_review
+  page_overview, page_review, page_file, page_team, page_quarters, page_players, page_history, page_demands, page_limits
 )
 
 # ---- 5. Server -------------------------------------------------------------------
@@ -790,7 +790,7 @@ server <- function(input, output, session) {
           lapply(seq_len(nrow(fv)), function(i) list(fv$season[i], ordinal(fv$ladder[i]), sprintf("%d-%d-%d", fv$wins[i], fv$losses[i], fv$draws[i]), sprintf("%.1f%%", fv$percentage[i])))),
       tagList(
         p(class = "src", "Source: official AFL match and player statistics via the fitzRoy R package. Home-and-away games only. Descriptive figures, not forecasts. Percentiles compare with every under-23 in the league with 5+ games. Made with AFL Club Insights."),
-        p(class = "src", sprintf("Scope: %s %d home-and-away, rounds %d–%d, %d clubs, %d unique matches (%d club-match rows), no finals. Data as of: %s Corrections and metric definitions: in-app 07 Straight talk.",
+        p(class = "src", sprintf("Scope: %s %d home-and-away, rounds %d–%d, %d clubs, %d unique matches (%d club-match rows), no finals. Data as of: %s Corrections and metric definitions: in-app 09 Straight talk.",
                                  DATA_COMPETITION, DATA_SEASON, DATA_ROUND_MIN, DATA_ROUND_MAX, DATA_CLUBS,
                                  DATA_MATCHES, DATA_MATCH_ROWS, DATA_AS_OF))))
   })
@@ -970,7 +970,7 @@ server <- function(input, output, session) {
   })
 
   # ---- Team ----
-  output$team_header <- renderUI(page_header("02 / TEAM", "Where the games went",
+  output$team_header <- renderUI(page_header("04 / TEAM", "Where the games went",
     sprintf("%s minus opponent, average per game. Rank is out of 18 clubs (1 = highest number; tied clubs share a rank).", club())))
   output$team_rows <- renderUI({
     lapply(stat_rows, function(s) {
@@ -1036,9 +1036,9 @@ server <- function(input, output, session) {
 
   # ---- Quarters ----
   output$quarters_header <- renderUI({
-    if (club() == "Richmond") page_header("03 / QUARTERS", "Blowouts all game. Close games slip mid-game.",
+    if (club() == "Richmond") page_header("05 / QUARTERS", "Blowouts all game. Close games slip mid-game.",
       "Average quarter margin. Heavy losses were lost in every quarter; closer games were lost in Q2 and Q3.")
-    else page_header("03 / QUARTERS", "When the games were won and lost",
+    else page_header("05 / QUARTERS", "When the games were won and lost",
       sprintf("%s's average quarter margin, heavy losses against all other games.", club()))
   })
   match_sel <- reactive({
@@ -1143,7 +1143,7 @@ server <- function(input, output, session) {
     point <- sprintf("Home-and-away results, %d to %d. Best finish: %s in %d (%d wins). Scoring went from %.0f to %.0f points a game; %d ended %s.",
                      first$season, last$season, ordinal(best$ladder), best$season, best$wins,
                      first$avg_for, last$avg_for, last$season, ordinal(last$ladder))
-    page_header("05 / CONTEXT", title, point)
+    page_header("07 / CONTEXT", title, point)
   })
 
   scatter_data <- reactive({

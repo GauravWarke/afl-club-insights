@@ -13,7 +13,7 @@ verdict <- function(r) setNames(r$pages$supported, r$pages$page)
 
 test_that("full match sample supports Team, Quarters and Five seasons only", {
   r <- file_report(rd("sample_matches_full.csv"), al, nd)
-  expect_equal(unname(verdict(r)[c("02 Team", "03 Quarters", "04 Players", "05 Five seasons", "06 Benchmarks")]),
+  expect_equal(unname(verdict(r)[c("04 Team", "05 Quarters", "06 Players", "07 Five seasons", "08 Benchmarks")]),
                c("Yes", "Yes", "No", "Yes", "No"))
   expect_equal(nrow(r$quarters), 0); expect_equal(nrow(r$unpaired), 0)
 })
@@ -21,7 +21,7 @@ test_that("full match sample supports Team, Quarters and Five seasons only", {
 test_that("wrong quarter totals are listed row by row and downgrade the Quarters page", {
   r <- file_report(rd("sample_matches_bad_quarters.csv"), al, nd)
   expect_equal(r$quarters$row, c(4, 11))
-  expect_equal(verdict(r)[["03 Quarters"]], "Partly")
+  expect_equal(verdict(r)[["05 Quarters"]], "Partly")
 })
 
 test_that("renamed columns are matched and blanks are missing, not zero", {
@@ -32,14 +32,14 @@ test_that("renamed columns are matched and blanks are missing, not zero", {
   r <- file_report(d, al, nd)
   pa <- r$status[r$status$field == "pressure_acts", ]
   expect_equal(pa$status, "Partly supplied"); expect_match(pa$detail, "2 of 18 cells blank")
-  expect_equal(verdict(r)[["04 Players"]], "Partly")
+  expect_equal(verdict(r)[["06 Players"]], "Partly")
 })
 
 test_that("text in a number column is unusable, and a one-sided match is flagged", {
   d <- rd("sample_matches_full.csv"); d$tackles[3] <- "n/a"; d <- d[-2, ]
   r <- file_report(d, al, nd)
   expect_equal(r$status$status[r$status$field == "tackles"], "Unusable")
-  expect_equal(verdict(r)[["02 Team"]], "No")
+  expect_equal(verdict(r)[["04 Team"]], "No")
   expect_gte(nrow(r$unpaired), 1)
 })
 

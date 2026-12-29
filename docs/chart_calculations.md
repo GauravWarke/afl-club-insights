@@ -10,6 +10,8 @@ Plain-English notes for each chart and table in the brief (PDF) and the dashboar
 
 ---
 
+> Page order (29 Dec 2026): 01 Overview, 02 Match review, 03 Your file, 04 Team, 05 Quarters, 06 Players, 07 Five seasons, 08 Benchmarks, 09 Straight talk.
+
 ## Dashboard page 01: Overview
 
 ### Four headline numbers
@@ -22,7 +24,7 @@ Plain-English notes for each chart and table in the brief (PDF) and the dashboar
 
 ---
 
-## Dashboard page 02: Team (and brief chart 1)
+## Dashboard page 04: Team (and brief chart 1)
 
 **Question:** which parts of the game did Richmond lose most heavily?
 
@@ -46,7 +48,7 @@ Each number is the change in margin for one more of that stat, holding the other
 
 ---
 
-## Dashboard page 03: Quarters (and brief chart 2)
+## Dashboard page 05: Quarters (and brief chart 2)
 
 ### Average quarter margin (bar chart)
 **Question:** were games lost all game, or in one part of the game?
@@ -65,7 +67,7 @@ Each bar is one game's final margin (Richmond score − opponent score). Yellow 
 
 ---
 
-## Dashboard page 04: Players (and brief chart 3)
+## Dashboard page 06: Players (and brief chart 3)
 
 ### Ball-winning vs pressure (scatter)
 **Question:** which young Richmond players win the ball and apply pressure, compared with young players across the league?
@@ -88,7 +90,7 @@ Games, age at season start, average time on ground, three percentiles, and "disp
 
 ---
 
-## Dashboard page 05: Five seasons
+## Dashboard page 07: Five seasons
 
 ### Average points a game (line chart)
 **Calculation (R/04_five_season_summary.R):** for each season 2022 to 2026, home-and-away only:
@@ -102,7 +104,7 @@ Games, age at season start, average time on ground, three percentiles, and "disp
 
 ---
 
-## Dashboard page 07: Match demands
+## Dashboard page 08: Benchmarks (match demands)
 
 ### Richmond vs the top four (bar chart)
 **Question:** what does a real game ask of each type of player, and how does Richmond compare with the best clubs? These are the match targets a training drill can be compared against.

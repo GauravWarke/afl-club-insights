@@ -54,9 +54,9 @@ Raw rows: `outputs/young_tracker_by_game_2026.csv` (filter player_name = Sam Cum
 - Tests: `Rscript -e 'testthat::test_dir("tests/testthat")'`.
 
 
-### Wave 2: Check your own file (page 08)
+### Wave 2: Check your own file (page 03)
 Load a CSV of match or player stats (or one of three made-up samples). The page matches its columns to the stats the app uses, labels each as supplied, partly supplied, not supplied or unusable (blanks are never zero), says which pages the file could support, and lists quarter totals that do not add up and matches missing the opponent's row. The file is read in the browser only. Logic: `app/lib/helpers.R` (`file_report()`); column names: `app/data/column_aliases.csv`; page needs: `app/data/page_needs.csv`; tests: `tests/testthat/test-wave2-file-check.R`.
 
 
-### Wave 3: Match review (page 09)
+### Wave 3: Match review (page 02)
 Pick up to four matches for the selected club. Each gets a card with the score, the four quarter margins, the two stats most better and most worse than that club's usual (judged against the club's own season spread, so large and small stats compare fairly; pressure acts are excluded), and the numbers behind them. Download everything as a CSV (scope lines first) or print a summary page plus one A4 page per match. Logic: `review_one()` in `app/lib/helpers.R`; tests: `tests/testthat/test-wave3-match-review.R`.

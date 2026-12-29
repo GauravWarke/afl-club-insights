@@ -86,7 +86,7 @@ Business meaning: the same questions (where are games lost, when, and what does 
 | Mirrored rows | `club_matches_2026.csv` | The two rows of a match have margins that sum to 0 | Yes | Catches a score typed against the wrong club |
 | Missing values | All app files | Count of blank or NA cells by file and column | No (reported) | Missing is shown as missing, never as zero |
 
-## Wave 2: Check your own file (page 08)
+## Wave 2: Check your own file (page 03)
 
 | Result | Source | Rule | Meaning for the reader |
 |---|---|---|---|
@@ -101,7 +101,7 @@ Business meaning: the same questions (where are games lost, when, and what does 
 
 Privacy: the file is read by shinylive inside the visitor's browser. Nothing is uploaded or saved; it is gone when the page is closed or reloaded. The three sample files in `app/data/samples/` use made-up clubs and players.
 
-## Wave 3: Match review (page 09)
+## Wave 3: Match review (page 02)
 
 | Result | Source | Formula | Scale | Meaning for the reader |
 |---|---|---|---|---|
