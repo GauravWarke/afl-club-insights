@@ -186,6 +186,58 @@ app_js <- tags$script(HTML('
     sendInitialQuery();
   }
   shareBoot();
+
+  // ---- Saved views (Wave 5) ----
+  // A saved view = the view link (club, page, filters) + a name + a short note. It is kept in
+  // the storage of this browser only: nothing is sent to a server, and other people and other
+  // browsers cannot see it. If storage is blocked or full, the page says so instead of failing.
+  var KEY = "afl_club_insights_views_v1", ACTIVE = "afl_club_insights_active_view";
+  function store() { var p = sameOriginParent(); try { return (p || window).localStorage; } catch (e) { return null; } }
+  function readViews() {
+    var st = store(); if (!st) return null;
+    try { var v = JSON.parse(st.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function writeViews(v) {
+    var st = store(); if (!st) return "blocked";
+    try { st.setItem(KEY, JSON.stringify(v)); return "ok"; } catch (e) { return "full"; }
+  }
+  function activeId() { try { var p = sameOriginParent(); return (p || window).sessionStorage.getItem(ACTIVE) || ""; } catch (e) { return ""; } }
+  function setActive(id) { try { var p = sameOriginParent(); (p || window).sessionStorage.setItem(ACTIVE, id || ""); } catch (e) {} }
+  function sendViews(status) {
+    var v = readViews();
+    Shiny.setInputValue("saved_views", {views: v || [], storage: v === null ? "blocked" : (status || "ok"),
+                                        active: activeId(), nonce: Date.now()}, {priority: "event"});
+  }
+  function viewsBoot() {
+    if (!window.Shiny || !window.Shiny.addCustomMessageHandler || !window.Shiny.shinyapp) { window.setTimeout(viewsBoot, 120); return; }
+    Shiny.addCustomMessageHandler("aflViewsSave", function(msg) {
+      var v = readViews(); if (v === null) { sendViews("blocked"); return; }
+      var id = "v" + Date.now();
+      v.unshift({id: id, name: msg.name, note: msg.note || "", query: msg.query || "", saved: new Date().toISOString().slice(0, 10)});
+      var r = writeViews(v); if (r === "ok") setActive(id); sendViews(r);
+    });
+    Shiny.addCustomMessageHandler("aflViewsDelete", function(msg) {
+      var v = readViews() || []; sendViews(writeViews(v.filter(function(x) { return x.id !== msg.id; })));
+    });
+    Shiny.addCustomMessageHandler("aflViewsOpen", function(msg) {
+      setActive(msg.id); syncQuery(msg.query || "");
+      var p = sameOriginParent(); (p || window).location.reload();
+    });
+    Shiny.addCustomMessageHandler("aflViewsImport", function(msg) {
+      var v = readViews(); if (v === null) { sendViews("blocked"); return; }
+      var ids = {}; v.forEach(function(x) { ids[x.id] = true; });
+      (msg.views || []).forEach(function(x) { if (!ids[x.id]) v.push(x); });
+      sendViews(writeViews(v));
+    });
+    Shiny.addCustomMessageHandler("aflViewsExport", function(msg) {
+      var blob = new Blob([JSON.stringify({app: "AFL Club Insights", version: 1, exported: new Date().toISOString(), views: readViews() || []}, null, 2)],
+                          {type: "application/json"});
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "afl-club-insights-views.json";
+      document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+    sendViews();
+  }
+  viewsBoot();
 })();
 '))
 
@@ -294,6 +346,8 @@ app_style <- tags$style(HTML(paste0(
   sprintf("
   .rt-print-btn, .rt-share-btn { font-family:'Barlow Condensed'; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--acc); color:#fff; background:transparent; padding:.35rem .9rem; margin-right:auto; }
   .rt-share-btn { margin-right:0; }
+  .rt-views-save { display:grid; gap:.3rem; margin-bottom:.6rem; } .rt-views-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:flex-start; margin-bottom:.6rem; }
+  .modal-content { background:var(--surf); color:#F4F4F4; border:1px solid var(--line); } .modal-header, .modal-footer { border-color:var(--line); } .modal-content h4 { font-family:'Barlow Condensed'; font-size:1.25rem; margin:1rem 0 .4rem; color:#fff; } .modal-content .btn-close { filter:invert(1); } .modal-title { font-family:'Barlow Condensed'; font-size:1.7rem; font-weight:600; color:#fff; }
   .rt-scope { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; padding:.4rem 1.5rem .2rem; color:#D9D9D9; font-size:.9rem; line-height:1.45; }
   .rt-scope-line { margin:0; }
   .rt-scope-check { color:#fff; font-size:.85rem; padding:.05rem .55rem; border:1px solid var(--line); border-radius:999px; white-space:nowrap; }
@@ -602,6 +656,7 @@ ui <- page_navbar(
                    div(class = "rt-club-bar",
                        tags$button(type = "button", class = "btn rt-print-btn", onclick = "window.print()",
                                    `aria-label` = "Print or save this club's one-page review as PDF", "Print club review"),
+                       actionButton("open_views", "Saved views", class = "btn rt-share-btn"),
                        actionButton("copy_view", "Copy view link", class = "btn rt-share-btn",
                                     `aria-label` = "Copy a link to this club, section and filter selection"),
                        span(id = "share_status", role = "status", `aria-live` = "polite", `aria-atomic` = "true",
@@ -709,6 +764,77 @@ server <- function(input, output, session) {
   observeEvent(input$open_quarters, updateNavbarPage(session, "tabs", selected = "quarters"))
   observeEvent(input$open_players, updateNavbarPage(session, "tabs", selected = "players"))
 
+  # ---- Saved views (Wave 5) ----
+  views_state <- reactive({
+    sv <- input$saved_views
+    list(views = if (is.null(sv$views)) list() else sv$views, storage = if (is.null(sv$storage)) "ok" else sv$storage,
+         active = if (is.null(sv$active)) "" else sv$active)
+  })
+  active_view <- reactive({
+    st <- views_state(); hit <- Filter(function(v) identical(v$id, st$active), st$views)
+    if (length(hit)) hit[[1]] else NULL
+  })
+  views_modal <- function() {
+    modalDialog(title = "Saved views", easyClose = TRUE, size = "l",
+      footer = modalButton("Close"),
+      p(class = "rt-note", "A saved view keeps the club, page and filters you have now, with a name and a note. It stays in this browser only: it is not uploaded, and other people can't see it."),
+      uiOutput("views_storage"),
+      h4("Save this view"),
+      div(class = "rt-views-save",
+        textInput("view_name", "Name", placeholder = sprintf("e.g. %s quarters review", club()), width = "100%"),
+        textAreaInput("view_note", "Note (optional, printed on the club review)", rows = 2, width = "100%",
+                      placeholder = "What to look at, who it is for"),
+        actionButton("view_save", "Save view", class = "btn rt-share-btn")),
+      uiOutput("view_save_msg"),
+      uiOutput("views_list"),
+      h4("Move views to another computer"),
+      div(class = "rt-views-actions",
+        actionButton("views_export", "Export views (JSON file)", class = "btn rt-share-btn"),
+        fileInput("views_import", NULL, accept = c(".json", "application/json"), buttonLabel = "Import views", placeholder = "No file chosen")),
+      uiOutput("views_import_msg"))
+  }
+  output$views_storage <- renderUI(switch(views_state()$storage,
+    blocked = div(class = "rt-rev-warn", "This browser is blocking storage (for example a private window or strict privacy settings), so views can't be saved here. Use \u201cCopy view link\u201d instead."),
+    full = div(class = "rt-rev-warn", "This browser's storage for this site is full, so the view was not saved. Delete an old view or export your views first."),
+    NULL))
+  output$views_list <- renderUI({
+    vs <- views_state()$views
+    if (!length(vs)) return(tagList(h4("Your views (0)"), p(class = "rt-note", "No saved views yet.")))
+    choices <- setNames(vapply(vs, `[[`, "", "id"), vapply(vs, function(v) sprintf("%s (%s)", v$name, v$saved), ""))
+    tagList(h4(sprintf("Your views (%d)", length(vs))),
+      selectInput("view_pick", NULL, choices = choices, width = "100%"),
+      uiOutput("view_pick_note"),
+      div(class = "rt-views-actions",
+        actionButton("view_open", "Open", class = "btn rt-share-btn"),
+        actionButton("view_delete", "Delete", class = "btn rt-share-btn")))
+  })
+  observeEvent(input$open_views, showModal(views_modal()))
+  save_msg <- reactiveVal(NULL); import_msg <- reactiveVal(NULL)
+  observeEvent(input$view_save, {
+    nm <- trimws(input$view_name)
+    if (!nzchar(nm)) { save_msg("Give the view a name first."); return() }
+    session$sendCustomMessage("aflViewsSave", list(name = substr(nm, 1, VIEW_NAME_MAX),
+                                                   note = substr(input$view_note, 1, VIEW_NOTE_MAX), query = view_query()))
+    save_msg(sprintf("Saved \u201c%s\u201d.", substr(nm, 1, VIEW_NAME_MAX)))
+  })
+  output$view_save_msg <- renderUI({ m <- save_msg(); if (!is.null(m)) p(class = "rt-share-feedback", role = "status", m) })
+  output$view_pick_note <- renderUI({
+    v <- Filter(function(x) identical(x$id, input$view_pick), views_state()$views)
+    if (length(v) && nzchar(v[[1]]$note)) p(class = "rt-note", tags$strong("Note: "), v[[1]]$note)
+  })
+  observeEvent(input$view_open, {
+    v <- Filter(function(x) identical(x$id, input$view_pick), views_state()$views); req(length(v))
+    session$sendCustomMessage("aflViewsOpen", list(id = v[[1]]$id, query = clean_view_query(v[[1]]$query)))
+  })
+  observeEvent(input$view_delete, { req(input$view_pick); session$sendCustomMessage("aflViewsDelete", list(id = input$view_pick)) })
+  observeEvent(input$views_export, session$sendCustomMessage("aflViewsExport", list()))
+  observeEvent(input$views_import, {
+    txt <- paste(readLines(input$views_import$datapath, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    r <- validate_views(txt); import_msg(r$msg)
+    if (r$ok && length(r$views)) session$sendCustomMessage("aflViewsImport", list(views = r$views))
+  })
+  output$views_import_msg <- renderUI({ m <- import_msg(); if (!is.null(m)) p(class = "rt-share-feedback", role = "status", m) })
+
   view_query <- reactive({
     one <- function(x, d) if (length(x) == 1 && isTruthy(x)) x else d
     rounds <- if (length(input$rounds) == 2 && all(is.finite(input$rounds))) paste(input$rounds, collapse = "-") else NULL
@@ -774,6 +900,7 @@ server <- function(input, output, session) {
     fv <- five_c() %>% arrange(desc(season))
     div(class = "rt-print",
       h1(sprintf("%s 2026 club review", club())),
+      if (!is.null(active_view()) && nzchar(active_view()$note)) p(tags$strong(sprintf("Note (%s): ", active_view()$name)), active_view()$note),
       p(sprintf("%d wins, %d losses%s, %s on the ladder (home-and-away).", w, l, if (d) sprintf(", %d draw%s", d, if (d > 1) "s" else "") else "",
                 ordinal(match(club(), clubs_by_ladder)))),
       h2("Team stats: club minus opponent, average a game"),

@@ -60,3 +60,7 @@ Load a CSV of match or player stats (or one of three made-up samples). The page 
 
 ### Wave 3: Match review (page 02)
 Pick up to four matches for the selected club. Each gets a card with the score, the four quarter margins, the two stats most better and most worse than that club's usual (judged against the club's own season spread, so large and small stats compare fairly; pressure acts are excluded), and the numbers behind them. Download everything as a CSV (scope lines first) or print a summary page plus one A4 page per match. Logic: `review_one()` in `app/lib/helpers.R`; tests: `tests/testthat/test-wave3-match-review.R`.
+
+
+### Wave 5: Saved views
+The **Saved views** button saves the current club, page and filters with a name and a note, in this browser only (nothing is uploaded). Open or delete them later, export them as a JSON file and import them on another computer; imported files are checked first (`validate_views()` in `app/lib/helpers.R`). An open view's note prints on the club review. If private club data is ever needed, see `docs/plan/hosting.md`.

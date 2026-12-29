@@ -112,3 +112,13 @@ Privacy: the file is read by shinylive inside the visitor's browser. Nothing is 
 | Better / worse than usual | Same file | Distance from the club's own average in units of the club's own game-to-game standard deviation, sign-flipped for turnovers; top 2 each way. Pressure acts excluded (more pressure goes with not having the ball) | Ranked list | The stats that were most unusual for this club in this match, fairly compared across stats with different sizes |
 | CSV download | The numbers on screen | Scope and source in the first two lines, then one row per match and stat | — | Take the review into Excel or R |
 | Print | The numbers on screen | One summary page, then one A4 page per match, white background | — | Hand-out for a review meeting |
+
+## Wave 5: Saved views (button above every page)
+
+| Item | Where it is kept | Rule | Meaning for the reader |
+|---|---|---|---|
+| Saved view | This browser's local storage, key `afl_club_insights_views_v1` | Name (up to 60 characters), note (up to 500), and the view link settings: club, page and filters | Reopen exactly the same view later. Not uploaded; other people and other browsers can't see it |
+| Note on print | The view opened in this tab | If a saved view is open, its note is printed on the club review | A reminder of why the view was saved, carried onto the hand-out |
+| Export | A JSON file you download | All saved views in this browser | Move views to another computer |
+| Import | A JSON file you choose | Each view is checked: the link may only use the app's own settings and plain characters; damaged entries are skipped and counted; at most 200 views | A broken or edited file can't add anything unexpected |
+| Storage blocked or full | — | The window says so instead of failing | Use "Copy view link" instead |

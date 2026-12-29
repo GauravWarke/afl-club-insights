@@ -374,3 +374,37 @@ review_csv_lines <- function(reviews, club, scope) {
   write.csv(rows, con, row.names = FALSE); close(con)
   c(paste0("# ", scope), "# Stats are club minus opponent in that match. Season average = the club's average over all its home-and-away games.", out)
 }
+
+# ---- Wave 5: saved views ---------------------------------------------------------------
+# Plain words: a saved view is a name, a short note and the view link's settings (club,
+# page, filters). Views live in the visitor's own browser. These functions check views
+# coming from an imported file, so a broken or hand-edited file cannot inject anything.
+VIEW_NAME_MAX <- 60; VIEW_NOTE_MAX <- 500; VIEW_MAX <- 200
+VIEW_QUERY_KEYS <- c("club", "tab", "compare", "stat", "blowout", "rounds", "player", "metric", "min_games",
+                     "seasons", "demand_group", "demand_club")
+clean_view_query <- function(q) {
+  q <- as.character(q)
+  if (length(q) != 1 || is.na(q) || nchar(q) > 600) return(NA_character_)
+  # Only the keys the share link uses, and only plain URL characters
+  if (!grepl("^[A-Za-z0-9_=&%+.,~-]*$", q)) return(NA_character_)
+  keys <- sub("=.*$", "", strsplit(q, "&", fixed = TRUE)[[1]])
+  # Must list every key the app's view link writes (see view_query() in app.R); a test checks this.
+  allowed <- VIEW_QUERY_KEYS
+  if (length(keys) && !all(keys %in% allowed | keys == "")) return(NA_character_)
+  q
+}
+validate_views <- function(json_text) {
+  x <- tryCatch(jsonlite::fromJSON(json_text, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(x) || is.null(x$views) || !is.list(x$views)) return(list(ok = FALSE, msg = "This is not a saved-views file from AFL Club Insights.", views = list()))
+  keep <- list(); skipped <- 0
+  for (v in head(x$views, VIEW_MAX)) {
+    q <- clean_view_query(v$query); nm <- v$name; id <- v$id
+    if (is.null(nm) || is.null(id) || is.na(q) || !is.character(nm) || !nzchar(trimws(nm)) || !grepl("^v[0-9]{1,16}$", id)) { skipped <- skipped + 1; next }
+    keep[[length(keep) + 1]] <- list(id = id, name = substr(trimws(nm), 1, VIEW_NAME_MAX),
+                                     note = substr(if (is.character(v$note)) v$note else "", 1, VIEW_NOTE_MAX),
+                                     query = q, saved = if (is.character(v$saved)) substr(v$saved, 1, 10) else "")
+  }
+  list(ok = TRUE, views = keep, skipped = skipped + max(0, length(x$views) - VIEW_MAX),
+       msg = sprintf("%d view%s ready to add%s.", length(keep), if (length(keep) == 1) "" else "s",
+                     if (skipped) sprintf(", %d skipped because they were damaged", skipped) else ""))
+}
