@@ -465,6 +465,54 @@ needs_tbl   <- read.csv("data/page_needs.csv", stringsAsFactors = FALSE)
 sample_label <- c("Made-up complete match file" = "sample_matches_full.csv",
                   "Made-up match file with mistakes" = "sample_matches_bad_quarters.csv",
                   "Made-up player file" = "sample_players_renamed.csv")
+# ---- 09 Match review (Wave 3) ----
+review_style <- tags$style(HTML("
+  .rt-rev-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:end; margin-bottom:1rem; }
+  .rt-rev-actions { display:flex; gap:.6rem; flex-wrap:wrap; padding-bottom:1rem; }
+  .rt-rev-actions .btn { font-family:'Barlow Condensed'; letter-spacing:.05em; text-transform:uppercase; border:1px solid var(--acc); color:#fff; background:transparent; }
+  .rt-rev-summary { background:var(--surf); border-left:6px solid var(--acc); border-radius:0 10px 10px 0; padding:.9rem 1.2rem; margin-bottom:1rem; }
+  .rt-rev-summary h2 { font-family:'Barlow Condensed'; font-size:1.8rem; margin:0 0 .2rem; color:#fff; }
+  .rt-rev-summary p { margin:0; color:#E6E6E6; }
+  .rt-rev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap:1rem; }
+  .rt-rev-card { min-width:0; background:var(--surf); border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; }
+  .rt-rev-card h3 { font-family:'Barlow Condensed'; font-size:1.5rem; margin:0; color:#fff; }
+  .rt-rev-score { color:#E6E6E6; margin:.1rem 0 .8rem; }
+  .rt-rev-q { display:grid; grid-template-columns:repeat(4, 1fr); gap:.4rem; margin-bottom:.9rem; }
+  .rt-rev-q div { border:1px solid var(--line); border-radius:6px; padding:.4rem .5rem; text-align:center; }
+  .rt-rev-q span { display:block; font-size:.8rem; color:#D9D9D9; }
+  .rt-rev-q strong { font-family:'Barlow Condensed'; font-size:1.4rem; color:#fff; }
+  .rt-rev-q .rt-up { border-top:3px solid #3DDC84; } .rt-rev-q .rt-down { border-top:3px solid #FF6B6B; } .rt-rev-q .rt-even { border-top:3px solid var(--line); }
+  .rt-rev-two { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-bottom:.6rem; }
+  .rt-rev-two h4 { font-size:.95rem; font-weight:600; color:#fff; margin:0 0 .25rem; }
+  .rt-rev-two ul { margin:0; padding-left:1.1rem; color:#E6E6E6; font-size:.95rem; }
+  .rt-rev-warn { border:1px solid #FFC247; border-radius:6px; padding:.5rem .7rem; color:#fff; margin-bottom:.6rem; }
+  .rt-print-mr { display:none; }
+  @media print {
+    body.rt-printing-matches .rt-print { display:none !important; }
+    body.rt-printing-matches .rt-print-mr { display:block !important; color:#111; }
+    .rt-print-mr .rt-mr-page { page-break-after:always; break-after:page; }
+    .rt-print-mr .rt-mr-page:last-child { page-break-after:auto; break-after:auto; }
+    .rt-print-mr h1 { font-family:'Barlow Condensed'; font-size:24pt; margin:0 0 4pt; color:#111; }
+    .rt-print-mr h2 { font-family:'Barlow Condensed'; font-size:13pt; margin:12pt 0 4pt; border-bottom:2pt solid #111; color:#111; }
+    .rt-print-mr table { width:100%; border-collapse:collapse; font-size:10pt; }
+    .rt-print-mr td, .rt-print-mr th { border-bottom:1px solid #ccc; padding:3pt 4pt; text-align:left; color:#111; }
+    .rt-print-mr .src { font-size:8pt; color:#555; margin-top:10pt; }
+  }
+  @media (max-width: 768px) { .rt-rev-controls { grid-template-columns:1fr; } .rt-rev-grid { grid-template-columns:1fr; } }
+"))
+page_review <- nav_panel("09 Match review", value = "review",
+  page_header("09", "Review chosen matches",
+              "Pick up to four matches. For each one: the quarters, the stats that were better or worse than this club's usual, and the numbers behind them."),
+  div(class = "rt-rev-controls",
+    selectizeInput("review_matches", "Matches to review (up to 4)", choices = NULL, multiple = TRUE, width = "100%",
+                   options = list(maxItems = 4, placeholder = "Pick a match")),
+    div(class = "rt-rev-actions",
+      downloadButton("review_csv", "Download CSV", class = "btn"),
+      tags$button(type = "button", class = "btn", onclick = "document.body.classList.add('rt-printing-matches'); window.print(); setTimeout(function(){document.body.classList.remove('rt-printing-matches')}, 500);",
+                  "Print match review"))),
+  uiOutput("review_summary"),
+  uiOutput("review_cards"))
+
 # Styles for page 08, kept separate from app_style (R limits one sprintf text to 8,192 characters)
 file_style <- tags$style(HTML("
   .rt-file-start { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:1rem; margin-bottom:1.5rem; }
@@ -550,7 +598,7 @@ ui <- page_navbar(
   title = span(style = "font-family:'Barlow Condensed';letter-spacing:.08em",
                span(class = "rt-brand-club", "AFL"), " CLUB INSIGHTS"),
   window_title = "AFL Club Insights",
-  theme = theme_app, header = tagList(app_style, file_style, uiOutput("club_css"),
+  theme = theme_app, header = tagList(app_style, file_style, review_style, uiOutput("club_css"),
                    div(class = "rt-club-bar",
                        tags$button(type = "button", class = "btn rt-print-btn", onclick = "window.print()",
                                    `aria-label` = "Print or save this club's one-page review as PDF", "Print club review"),
@@ -562,9 +610,9 @@ ui <- page_navbar(
                        div(class = "rt-club-pick",
                            selectInput("club", label = NULL, choices = all_clubs, selected = "Richmond", width = "100%"))),
                    scope_bar(), app_js),
-  footer = uiOutput("print_review"),
+  footer = tagList(uiOutput("print_review"), uiOutput("print_matches")),
   fillable = FALSE,
-  page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits, page_file
+  page_overview, page_team, page_quarters, page_players, page_history, page_demands, page_limits, page_file, page_review
 )
 
 # ---- 5. Server -------------------------------------------------------------------
@@ -591,7 +639,7 @@ server <- function(input, output, session) {
 
   # ---- Shareable club, tab and filters ------------------------------------------
   restore <- reactiveValues(tick = 0, compare = NULL, demand = NULL, player = NULL)
-  allowed_tabs <- c("overview", "team", "quarters", "players", "history", "demands", "limits", "file")
+  allowed_tabs <- c("overview", "team", "quarters", "players", "history", "demands", "limits", "file", "review")
 
   # The static host wraps the app in an iframe, so JavaScript passes the top-level
   # query to Shiny. A bare ?club=Collingwood remains a valid short link.
@@ -823,6 +871,79 @@ server <- function(input, output, session) {
       div(class = "rt-wrap", accessible_table(setNames(got[, c("file_column", "label", "status", "detail")], c("Your column", "Read as", "Status", "Detail")),
           "Columns in your file that matched a stat this app uses.")),
       if (length(miss)) p(class = "rt-file-missing", tags$strong("Not in your file: "), paste(miss, collapse = ", ")))
+  })
+
+  # ---- 09 Match review ----
+  observeEvent(club(), {
+    ch <- match_choices(club_matches, club())
+    updateSelectizeInput(session, "review_matches", choices = ch, selected = unname(ch[1:3]), server = FALSE)
+  })
+  reviews <- reactive({
+    ids <- input$review_matches
+    if (!length(ids)) return(list())
+    Filter(Negate(is.null), lapply(head(ids, 4), function(id) review_one(club_matches, club(), id)))
+  })
+  output$review_summary <- renderUI({
+    rv <- reviews()
+    if (!length(rv)) return(div(class = "rt-file-empty", p("Pick at least one match above to see its review.")))
+    w <- sum(vapply(rv, function(m) m$margin > 0, logical(1))); l <- sum(vapply(rv, function(m) m$margin < 0, logical(1)))
+    avg <- mean(vapply(rv, function(m) m$margin, numeric(1)))
+    div(class = "rt-rev-summary",
+        h2(sprintf("%s: %d match%s reviewed", club(), length(rv), if (length(rv) > 1) "es" else "")),
+        p(sprintf("%d won, %d lost%s. Average margin %+.1f points. Stats are %s minus the opponent in that match; \u201cusual\u201d means %s's own season average.",
+                  w, l, if (length(rv) - w - l) sprintf(", %d drawn", length(rv) - w - l) else "", avg, club(), club())))
+  })
+  output$review_cards <- renderUI({
+    rv <- reviews(); req(length(rv))
+    div(class = "rt-rev-grid", lapply(rv, function(m) {
+      qbox <- lapply(1:4, function(k) div(class = if (m$quarters[k] > 0) "rt-up" else if (m$quarters[k] < 0) "rt-down" else "rt-even",
+                                          span(paste("Qtr", k)), strong(sprintf("%+d", m$quarters[k]))))
+      t <- m$table; t$change <- ifelse(t$better == "neutral", "\u2014", ifelse((t$vs_average > 0) == (t$better == "high"), "Better", ifelse(t$vs_average == 0, "Same", "Worse")))
+      div(class = "rt-rev-card",
+        h3(sprintf("Round %d v %s", m$round, m$opponent)),
+        p(class = "rt-rev-score", sprintf("%s %d to %d (%s)", if (m$margin > 0) "Won" else if (m$margin < 0) "Lost" else "Drew", m$score, m$opp_score, sprintf("%+d", m$margin))),
+        div(class = "rt-rev-q", role = "list", `aria-label` = "Quarter margins", qbox),
+        if (!m$quarters_ok) div(class = "rt-rev-warn", sprintf("Check this match: the quarter margins add up to %+d, not %+d.", sum(m$quarters), m$margin)),
+        div(class = "rt-rev-two",
+          div(h4("Better than usual"), tags$ul(lapply(m$best, tags$li))),
+          div(h4("Worse than usual"), tags$ul(lapply(m$worst, tags$li)))),
+        tags$details(class = "rt-data", tags$summary("View the numbers"),
+          div(class = "rt-data-scroll rt-wrap", accessible_table(
+            setNames(t[, c("stat", "this_match", "season_avg", "vs_average", "change")], c("Stat", "This match", "Usual (season average)", "Difference", "For the club")),
+            sprintf("%s round %d v %s: club minus opponent, compared with the club's season average. Pressure acts are not marked better or worse.", club(), m$round, m$opponent)))))
+    }))
+  })
+  output$review_csv <- downloadHandler(
+    filename = function() sprintf("%s_match_review.csv", gsub("[^A-Za-z]+", "_", club())),
+    content = function(file) {
+      rv <- reviews(); req(length(rv))
+      writeLines(review_csv_lines(rv, club(), sprintf("%s %d home-and-away, %d unique matches in the data set; source: official AFL stats via fitzRoy. %s", DATA_COMPETITION, DATA_SEASON, DATA_MATCHES, DATA_AS_OF)), file)
+    })
+  output$print_matches <- renderUI({
+    rv <- reviews(); if (!length(rv)) return(NULL)
+    summary_page <- div(class = "rt-mr-page",
+      h1(sprintf("%s: match review", club())),
+      p(sprintf("%d match%s, %s %d home-and-away. Stats are %s minus the opponent; \u201cusual\u201d is %s's season average.",
+                length(rv), if (length(rv) > 1) "es" else "", DATA_COMPETITION, DATA_SEASON, club(), club())),
+      tags$table(tags$thead(tags$tr(tags$th(scope = "col", "Round"), tags$th(scope = "col", "Opponent"), tags$th(scope = "col", "Score"),
+                                    tags$th(scope = "col", "Margin"), tags$th(scope = "col", "Better than usual"), tags$th(scope = "col", "Worse than usual"))),
+        tags$tbody(lapply(rv, function(m) tags$tr(tags$td(m$round), tags$td(m$opponent), tags$td(sprintf("%d to %d", m$score, m$opp_score)),
+                                                 tags$td(sprintf("%+d", m$margin)), tags$td(paste(m$best, collapse = ", ")), tags$td(paste(m$worst, collapse = ", ")))))),
+      p(sprintf("Average margin across these matches: %+.1f points.", mean(vapply(rv, function(m) m$margin, numeric(1))))),
+      p(class = "src", sprintf("Source: official AFL statistics via fitzRoy. Descriptive only, not a forecast. %s", DATA_AS_OF)))
+    div(class = "rt-print-mr", summary_page, lapply(rv, function(m) {
+      t <- m$table
+      div(class = "rt-mr-page",
+        h1(sprintf("%s v %s, round %d", club(), m$opponent, m$round)),
+        p(sprintf("%s %d to %d. Quarter margins: %s.", if (m$margin > 0) "Won" else if (m$margin < 0) "Lost" else "Drew", m$score, m$opp_score,
+                  paste(sprintf("Q%d %+d", 1:4, m$quarters), collapse = ", "))),
+        h2("Better and worse than usual"),
+        p(sprintf("Better: %s. Worse: %s.", paste(m$best, collapse = ", "), paste(m$worst, collapse = ", "))),
+        h2("The numbers (club minus opponent)"),
+        tags$table(tags$thead(tags$tr(tags$th(scope = "col", "Stat"), tags$th(scope = "col", "This match"), tags$th(scope = "col", "Season average"), tags$th(scope = "col", "Difference"))),
+          tags$tbody(lapply(seq_len(nrow(t)), function(i) tags$tr(tags$td(t$stat[i]), tags$td(t$this_match[i]), tags$td(t$season_avg[i]), tags$td(sprintf("%+.1f", t$vs_average[i])))))),
+        p(class = "src", sprintf("Source: official AFL statistics via fitzRoy. %s %d home-and-away. Descriptive only, not a forecast. %s", DATA_COMPETITION, DATA_SEASON, DATA_AS_OF)))
+    }))
   })
 
   # ---- Overview ----

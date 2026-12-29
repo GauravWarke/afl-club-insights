@@ -45,7 +45,7 @@ test_that("text in a number column is unusable, and a one-sided match is flagged
 
 test_that("the file page reads only from the browser and has no network or file-writing code", {
   src <- readLines("app.R")
-  block <- src[grep("# ---- 08 Check a file ----", src)[1]:grep("# ---- Overview ----", src)[1]]
+  block <- src[grep("# ---- 08 Check a file ----", src)[1]:grep("# ---- 09 Match review ----", src, fixed = TRUE)[1]]
   expect_false(any(grepl("url\\(|download\\.file|httr|curl|write\\.csv|writeLines|saveRDS|POST", block)))
 })
 

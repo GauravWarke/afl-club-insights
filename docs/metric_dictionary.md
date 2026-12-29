@@ -100,3 +100,15 @@ Business meaning: the same questions (where are games lost, when, and what does 
 | Match pairs | Your CSV | Each team/opponent/round row needs the opponent's matching row | The Team page compares each club with its opponent, so it needs both rows |
 
 Privacy: the file is read by shinylive inside the visitor's browser. Nothing is uploaded or saved; it is gone when the page is closed or reloaded. The three sample files in `app/data/samples/` use made-up clubs and players.
+
+## Wave 3: Match review (page 09)
+
+| Result | Source | Formula | Scale | Meaning for the reader |
+|---|---|---|---|---|
+| Quarter margins | `club_matches_2026.csv` (`q1_margin`…`q4_margin`) | Club's points in the quarter minus the opponent's | Points; green = won the quarter, red = lost | Where in the match it was won or lost. A warning shows if the four do not add up to the final margin |
+| This match | Same file (`*_diff` columns) | Club minus opponent for that stat in that match | Count | How the club went against that opponent on the day |
+| Usual (season average) | Same file | Mean of the club's own `*_diff` over all its home-and-away games | Count | The club's normal level, so one match can be judged against it |
+| Difference | Same file | This match − season average | Count | Positive = higher than usual (for turnovers, higher is worse) |
+| Better / worse than usual | Same file | Distance from the club's own average in units of the club's own game-to-game standard deviation, sign-flipped for turnovers; top 2 each way. Pressure acts excluded (more pressure goes with not having the ball) | Ranked list | The stats that were most unusual for this club in this match, fairly compared across stats with different sizes |
+| CSV download | The numbers on screen | Scope and source in the first two lines, then one row per match and stat | — | Take the review into Excel or R |
+| Print | The numbers on screen | One summary page, then one A4 page per match, white background | — | Hand-out for a review meeting |

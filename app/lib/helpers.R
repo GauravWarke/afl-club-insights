@@ -314,3 +314,63 @@ file_report <- function(df, aliases, needs) {
   list(rows = nrow(df), cols = ncol(df), status = status, pages = pages,
        quarters = qm, unpaired = um)
 }
+
+# ---- Wave 3: match review builder ---------------------------------------------------
+# Plain words: for 1 to 4 chosen matches of one club, show the quarters, the stats the club
+# won and lost by most in that match, and how the match compares with the club's own season
+# average. All numbers come straight from app/data/club_matches_2026.csv; nothing is modelled.
+review_stats <- data.frame(
+  col   = c("contested_poss_diff", "clearances_diff", "inside50s_diff", "tackles_diff",
+            "pressure_acts_diff", "intercepts_diff", "turnovers_diff", "score_involvements_diff"),
+  label = c("Contested possessions", "Clearances", "Inside 50s", "Tackles", "Pressure acts",
+            "Intercepts", "Turnovers", "Score involvements"),
+  better = c("high", "high", "high", "high", "neutral", "high", "low", "high"),
+  stringsAsFactors = FALSE)
+
+match_label <- function(r) {
+  res <- if (r$margin > 0) sprintf("won by %d", r$margin) else if (r$margin < 0) sprintf("lost by %d", -r$margin) else "draw"
+  sprintf("Round %d v %s (%s)", r$round_number, r$opponent, res)
+}
+
+# One match: quarters, stat table against the club's season average, best and worst stats
+review_one <- function(cm, club, id) {
+  season <- cm[cm$team == club, ]
+  r <- season[season$match_id == id, ]
+  if (nrow(r) != 1) return(NULL)
+  q <- unlist(r[, c("q1_margin", "q2_margin", "q3_margin", "q4_margin")])
+  tab <- data.frame(stat = review_stats$label, better = review_stats$better,
+                    this_match = unlist(r[, review_stats$col]),
+                    season_avg = round(colMeans(season[, review_stats$col]), 1), stringsAsFactors = FALSE)
+  tab$vs_average <- round(tab$this_match - tab$season_avg, 1)
+  # Better / worse than usual: how far this match sat from the club's own season average,
+  # in units of the club's own game-to-game spread (standard deviation), so stats with big
+  # numbers (score involvements) do not crowd out stats with small numbers (clearances).
+  # More is better except turnovers; pressure acts are left out because more pressure goes
+  # with not having the ball.
+  sds <- vapply(review_stats$col, function(cl) sd(season[[cl]]), numeric(1))
+  z <- (tab$this_match - unlist(colMeans(season[, review_stats$col]))) / ifelse(sds > 0, sds, NA)
+  good <- ifelse(tab$better == "low", -z, z)
+  keep <- tab$better != "neutral" & !is.na(good)
+  ranked <- tab[keep, ]; g <- good[keep]
+  list(id = id, round = r$round_number, opponent = r$opponent, score = r$score, opp_score = r$opp_score,
+       margin = r$margin, label = match_label(r), quarters = q,
+       quarters_ok = sum(q) == r$margin,
+       best = ranked$stat[order(-g)][1:2], worst = ranked$stat[order(g)][1:2], table = tab)
+}
+
+# Choices for the picker, newest round first
+match_choices <- function(cm, club) {
+  s <- cm[cm$team == club, ]; s <- s[order(-s$round_number), ]
+  setNames(s$match_id, vapply(seq_len(nrow(s)), function(i) match_label(s[i, ]), character(1)))
+}
+
+# The CSV a user downloads: scope lines first, then one row per match and stat
+review_csv_lines <- function(reviews, club, scope) {
+  rows <- do.call(rbind, lapply(reviews, function(m) data.frame(
+    club = club, round = m$round, opponent = m$opponent, score = m$score, opp_score = m$opp_score,
+    margin = m$margin, stat = m$table$stat, this_match_diff = m$table$this_match,
+    season_avg_diff = m$table$season_avg, vs_season_avg = m$table$vs_average)))
+  con <- textConnection("out", "w", local = TRUE)
+  write.csv(rows, con, row.names = FALSE); close(con)
+  c(paste0("# ", scope), "# Stats are club minus opponent in that match. Season average = the club's average over all its home-and-away games.", out)
+}
